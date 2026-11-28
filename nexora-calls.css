@@ -27,3 +27,26 @@
 #nxCallDialog #nxCallEnd{background:#dc3545;color:white}
 #nxCallDialog button[hidden]{display:none!important}
 @media(max-width:600px){#nxCallDialog .nx-call-buttons{gap:9px}#nxCallDialog .nx-call-buttons button{flex:1 1 42%;padding:12px 9px}#nxCallDialog .nx-call-videos{grid-template-columns:1fr}}
+
+/* Full-screen remote video and audio-only call presentation. */
+#nxCallDialog .nx-call-panel{position:relative;isolation:isolate}
+#nxCallDialog #nxCallTitle,#nxCallDialog #nxCallStatus,#nxCallDialog #nxCallDuration,
+#nxCallDialog .nx-call-brand{position:relative;z-index:3;text-shadow:0 2px 10px #0007}
+#nxCallDialog #nxCallDuration{font-size:18px;font-weight:700;color:#d4e4fb;margin:0;font-variant-numeric:tabular-nums}
+#nxCallDialog #nxCallDuration[hidden]{display:none!important}
+#nxCallDialog[data-mode="audio"] .nx-call-videos{display:none!important}
+#nxCallDialog[data-mode="audio"] .nx-call-panel{justify-content:flex-start}
+#nxCallDialog[data-mode="audio"] #nxCallTitle{margin-top:clamp(70px,13vh,160px)}
+#nxCallDialog[data-mode="audio"] .nx-call-buttons{margin-top:auto;margin-bottom:clamp(10px,6vh,65px)}
+#nxCallDialog[data-mode="video"] .nx-call-videos{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;min-height:0!important;display:block!important;overflow:hidden!important;z-index:1}
+#nxCallDialog[data-mode="video"] .nx-call-videos::before{display:none!important}
+#nxCallDialog[data-mode="video"] .nx-call-videos video.nx-remote-video{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;object-fit:cover!important;background:#0b1020}
+#nxCallDialog[data-mode="video"] .nx-call-videos video.nx-local-video{position:absolute;right:clamp(12px,3vw,28px);top:calc(90px + env(safe-area-inset-top));height:clamp(110px,23vh,200px)!important;width:clamp(85px,18vw,160px)!important;max-height:none!important;aspect-ratio:3/4!important;object-fit:cover!important;border:2px solid #ffffff99;border-radius:15px!important;box-shadow:0 8px 36px #0009;z-index:2}
+#nxCallDialog[data-mode="video"] .nx-call-videos:has(video.nx-local-video):not(:has(video.nx-remote-video))::after{content:"Qarşı tərəfin görüntüsü gözlənilir";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#c8d8ee;font-size:17px}
+#nxCallDialog[data-mode="video"] .nx-call-buttons{z-index:3;position:relative;margin-top:auto;margin-bottom:clamp(10px,4vh,44px);padding:8px;border-radius:28px;background:#0e1725a3;backdrop-filter:blur(12px)}
+#nxCallDialog[data-mode="video"] .nx-call-brand{margin-top:0}
+#nxCallDialog[data-mode="video"] #nxCallStatus{margin-bottom:0}
+@media(max-width:600px){
+ #nxCallDialog[data-mode="video"] .nx-call-videos video.nx-local-video{top:calc(128px + env(safe-area-inset-top));height:130px!important;width:96px!important}
+ #nxCallDialog[data-mode="audio"] #nxCallTitle{margin-top:14vh}
+}

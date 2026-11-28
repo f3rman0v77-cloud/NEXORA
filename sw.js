@@ -18,12 +18,14 @@ self.addEventListener("push", event => {
     options.silent = false;
     options.renotify = true;
     options.vibrate = [500,180,500,180,600];
+    options.actions = [{action:"accept",title:"Qəbul et"},{action:"decline",title:"Rədd et"}];
   }
   event.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const path=event.notification.data?.url || "/";
+  const sourcePath=event.notification.data?.url || "/";
+  const path=event.action==="decline" && sourcePath.includes("#call=") ? sourcePath+"&call-action=decline" : sourcePath;
   event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
     const existing=clients.find(client=>new URL(client.url).origin===self.location.origin);
     if(existing){return existing.navigate(path).then(()=>existing.focus()).catch(()=>self.clients.openWindow(path));}
