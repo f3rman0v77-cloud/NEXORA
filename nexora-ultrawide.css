@@ -1,0 +1,39 @@
+/* NEXORA ultra-wide desktop layout: preserve existing laptop/mobile layouts. */
+@media (min-width: 1600px) {
+  body .layout {
+    width: min(100% - 48px, 1540px) !important;
+    max-width: 1540px !important;
+    margin-inline: auto !important;
+    padding-inline: 20px !important;
+    grid-template-columns: 230px minmax(0, 1fr) !important;
+    gap: clamp(22px, 2vw, 36px) !important;
+    align-items: start;
+  }
+  body .layout > main {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body .layout > main > .page {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body .layout .sidebar {
+    min-width: 0;
+    max-width: 230px;
+  }
+  body .layout :is(.chat-layout, .post-card, .profile-card, .composer, .story-strip, .widget) {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  body .layout :is(img, video, iframe) {
+    max-width: 100%;
+  }
+}
+@media (min-width: 2200px) {
+  body .layout {
+    width: min(100% - 80px, 1640px) !important;
+    max-width: 1640px !important;
+  }
+}
