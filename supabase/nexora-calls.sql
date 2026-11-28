@@ -24,11 +24,6 @@ create index if not exists nx_calls_group on public.nexora_calls(group_id,create
 create index if not exists nx_signals_recipient on public.nexora_call_signals(recipient_id,call_id,id);
 alter table public.nexora_calls enable row level security;
 alter table public.nexora_call_signals enable row level security;
-create or replace function public.nx_call_member(g uuid,u uuid) returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.nexora_group_members where group_id=g and user_id=u)
-$$;
-revoke all on function public.nx_call_member(uuid,uuid) from public;
-grant execute on function public.nx_call_member(uuid,uuid) to authenticated;
 drop policy if exists nx_calls_read on public.nexora_calls;
 create policy nx_calls_read on public.nexora_calls for select to authenticated using(caller_id=auth.uid() or recipient_id=auth.uid() or (group_id is not null and public.nx_call_member(group_id,auth.uid())));
 drop policy if exists nx_calls_insert on public.nexora_calls;
