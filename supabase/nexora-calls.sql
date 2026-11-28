@@ -40,7 +40,8 @@ create policy nx_signals_read on public.nexora_call_signals for select to authen
 drop policy if exists nx_signals_insert on public.nexora_call_signals;
 create policy nx_signals_insert on public.nexora_call_signals for insert to authenticated with check(sender_id=auth.uid() and recipient_id<>auth.uid() and exists(select 1 from public.nexora_calls c where c.id=call_id and c.status<>'ended' and ((c.recipient_id is not null and ((c.caller_id=auth.uid() and c.recipient_id=recipient_id) or (c.recipient_id=auth.uid() and c.caller_id=recipient_id))) or (c.group_id is not null and public.nx_call_member(c.group_id,auth.uid()) and public.nx_call_member(c.group_id,recipient_id)))));
 revoke all on public.nexora_calls,public.nexora_call_signals from anon;
-grant select,insert,update on public.nexora_calls to authenticated;
+grant select,insert on public.nexora_calls to authenticated;
+grant update(status) on public.nexora_calls to authenticated;
 grant select,insert on public.nexora_call_signals to authenticated;
 grant usage,select on sequence public.nexora_call_signals_id_seq to authenticated;
 do $$ begin alter publication supabase_realtime add table public.nexora_calls; exception when duplicate_object then null; end $$;
