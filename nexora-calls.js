@@ -1,16 +1,26 @@
-/* NEXORA calls: signaling requires private Supabase Realtime authorization policies.
-   Until server policies and TURN are configured, controls are intentionally unavailable. */
-(() => {
-  'use strict';
-  const actions=['nxVoiceCall','nxVideoCall','nxGroupVoiceCall','nxGroupVideoCall'];
-  const info='Səsli və görüntülü zənglər üçün təhlükəsiz WebRTC siqnallaşması və Supabase icazələri qurulmalıdır. Zəng hələ aktiv deyil.';
-  const notify=()=>{if(typeof window.nexoraAlert==='function')window.nexoraAlert(info);else window.alert(info);};
-  const wire=()=>{
-    for(const id of actions){const b=document.getElementById(id);if(!b)continue;
-      b.disabled=false;
-      b.setAttribute('aria-description','Zəng xidməti hələ aktivləşdirilməyib');
-      b.addEventListener('click',notify);
-    }
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire,{once:true});else wire();
+/* NEXORA WebRTC calling: Supabase SQL migration required. */
+(()=>{'use strict';
+const sb=()=>window.nexoraSupabase;
+let self=null,target=null,call=null,stream=null,peers=new Map(),channel=null,seen=new Set(),pending=new Map();
+const $=id=>document.getElementById(id);
+const modal=document.createElement('dialog');modal.id='nxCallDialog';modal.className='nx-call-dialog';
+modal.innerHTML='<section class="nx-call-panel"><h2 id="nxCallTitle">Zəng</h2><p id="nxCallStatus" role="status">Bağlanır...</p><div id="nxCallVideos" class="nx-call-videos"></div><div class="nx-call-buttons"><button type="button" id="nxCallAccept" hidden>Qəbul et</button><button type="button" id="nxCallMute">Mikrofon</button><button type="button" id="nxCallCamera">Kamera</button><button type="button" id="nxCallEnd">Zəngi bitir</button></div></section>';
+document.body.append(modal);
+const say=t=>{$('nxCallStatus').textContent=t};
+const show=()=>{if(!modal.open)modal.showModal()};
+async function auth(){const {data,error}=await sb().auth.getUser();if(error||!data?.user)throw Error('Zəng üçün hesabına daxil ol.');self=data.user.id;return self;}
+async function send(to,payload){const {error}=await sb().from('nexora_call_signals').insert({call_id:call.id,sender_id:self,recipient_id:to,payload});if(error)throw error;}
+function video(id,media,muted){let v=document.getElementById('nxCallVideo-'+id);if(!v){v=document.createElement('video');v.id='nxCallVideo-'+id;v.autoplay=true;v.playsInline=true;v.muted=!!muted;$('nxCallVideos').append(v);}v.srcObject=media;v.play().catch(()=>{});}
+async function media(){if(stream)return stream;if(!navigator.mediaDevices?.getUserMedia)throw Error('Zəng üçün HTTPS və kamera/mikrofon icazəsi lazımdır.');stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.mode==='video'});video('local',stream,true);return stream;}
+async function peer(id,initiator){if(peers.has(id))return peers.get(id);const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});peers.set(id,pc);(await media()).getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>{if(e.streams[0])video(id,e.streams[0],false)};pc.onicecandidate=e=>{if(e.candidate)send(id,{type:'ice',candidate:e.candidate.toJSON()}).catch(console.error)};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')say('Bağlantı alınmadı. Şəbəkə və ya TURN serveri tələb oluna bilər.')};if(initiator){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await send(id,{type:'offer',sdp:pc.localDescription.toJSON()})}return pc;}
+async function signal(row){if(!call||row.call_id!==call.id||row.sender_id===self||seen.has(row.id))return;seen.add(row.id);const id=row.sender_id,p=row.payload||{};if(p.type==='offer'){const pc=await peer(id,false);await pc.setRemoteDescription(p.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await send(id,{type:'answer',sdp:pc.localDescription.toJSON()});}else if(p.type==='answer'){const pc=peers.get(id);if(pc)await pc.setRemoteDescription(p.sdp);}else if(p.type==='ice'){const pc=peers.get(id);if(pc?.remoteDescription)await pc.addIceCandidate(p.candidate);else{const a=pending.get(id)||[];a.push(p.candidate);pending.set(id,a);}}const pc=peers.get(id);if(pc?.remoteDescription&&pending.has(id)){for(const c of pending.get(id))await pc.addIceCandidate(c).catch(console.warn);pending.delete(id);}}
+async function watch(){if(channel)await sb().removeChannel(channel);channel=sb().channel('nx-call-'+call.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'nexora_call_signals',filter:'recipient_id=eq.'+self},e=>{signal(e.new).catch(console.error)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'nexora_calls',filter:'id=eq.'+call.id},e=>{if(e.new.status==='ended')end(false);}).subscribe();const {data}=await sb().from('nexora_call_signals').select('*').eq('call_id',call.id).eq('recipient_id',self).order('id');for(const s of data||[])await signal(s);}
+async function end(update=true){const old=call;call=null;for(const pc of peers.values())pc.close();peers.clear();pending.clear();seen.clear();stream?.getTracks().forEach(t=>t.stop());stream=null;$('nxCallVideos').replaceChildren();if(channel){sb().removeChannel(channel);channel=null;}if(modal.open)modal.close();if(update&&old)await sb().from('nexora_calls').update({status:'ended'}).eq('id',old.id);}
+async function start(mode,group){try{if(call)return;await auth();if(!target||target.group!==group)throw Error('Əvvəlcə söhbət seç.');const payload={caller_id:self,mode};if(group)payload.group_id=target.id;else payload.recipient_id=target.id;const {data,error}=await sb().from('nexora_calls').insert(payload).select().single();if(error)throw error;call=data;show();$('nxCallTitle').textContent=(group?'Qrup: ':'')+target.name;say('Zəng başlayır...');$('nxCallAccept').hidden=true;await media();await watch();if(group){const {data:members,error:e}=await sb().from('nexora_group_members').select('user_id').eq('group_id',target.id);if(e)throw e;for(const m of members||[])if(m.user_id!==self)await peer(m.user_id,true);}else await peer(target.id,true);say('Qarşı tərəfin cavabı gözlənilir...');}catch(e){await end();alert('Zəng: '+e.message);}}
+async function incoming(row){if(call||row.caller_id===self||row.status!=='ringing')return;call=row;show();$('nxCallTitle').textContent='Gələn '+(row.mode==='video'?'görüntülü':'səsli')+' zəng';say('Zəngi qəbul et və ya rədd et.');$('nxCallAccept').hidden=false;}
+async function accept(){try{await media();await sb().from('nexora_calls').update({status:'active'}).eq('id',call.id);$('nxCallAccept').hidden=true;await watch();say('Zəngə qoşuldun.');}catch(e){alert(e.message);await end();}}
+async function init(){try{await auth();sb().channel('nx-incoming-'+self).on('postgres_changes',{event:'INSERT',schema:'public',table:'nexora_calls',filter:'recipient_id=eq.'+self},e=>incoming(e.new)).subscribe();const {data}=await sb().from('nexora_calls').select('*').eq('recipient_id',self).eq('status','ringing').order('created_at',{ascending:false}).limit(1);if(data?.[0])incoming(data[0]);}catch(e){console.warn('Calls not configured:',e.message)}}
+document.addEventListener('nexora:direct-selected',e=>{target={id:e.detail.userId,name:e.detail.name,group:false};});document.addEventListener('nexora:group-selected',e=>{target={id:e.detail.groupId,name:e.detail.name,group:true};});
+function wire(){for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){const b=$(id);if(!b)continue;b.disabled=false;b.addEventListener('click',()=>start(mode,group));}$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end();$('nxCallMute').onclick=()=>{if(!stream)return;for(const t of stream.getAudioTracks())t.enabled=!t.enabled;};$('nxCallCamera').onclick=()=>{if(!stream)return;for(const t of stream.getVideoTracks())t.enabled=!t.enabled;};init();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire,{once:true});else wire();
 })();
