@@ -2258,6 +2258,7 @@ themeToggle?.addEventListener("click", () => {
         chatState.active = person;
         nxBlockedNotice.hidden = true;
         selectedChat = person;
+        document.dispatchEvent(new CustomEvent('nexora:direct-selected',{detail:{userId:person.id,name:chatName(person)}}));
         chatState.thread = [];
         const details = document.createElement("span");
         const name = document.createElement("strong");
