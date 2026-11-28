@@ -10,7 +10,15 @@ self.addEventListener("push", event => {
   let payload;
   try { payload = event.data.json(); } catch { payload = {title:"NEXORA",body:event.data.text()}; }
   const title = String(payload.title || "NEXORA");
+  const isCall = payload.kind === "call";
   const options = {body:String(payload.body || "Yeni bildirişin var."),icon:"/nexora.png",badge:"/nexora.png",tag:String(payload.tag || "nexora-notification"),data:{url:typeof payload.url==="string" && payload.url.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/"}};
+  if (isCall) {
+    options.tag = String(payload.tag || "nexora-incoming-call");
+    options.requireInteraction = true;
+    options.silent = false;
+    options.renotify = true;
+    options.vibrate = [500,180,500,180,600];
+  }
   event.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener("notificationclick", event => {
