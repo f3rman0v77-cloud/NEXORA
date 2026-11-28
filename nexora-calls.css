@@ -1,3 +1,29 @@
 .nx-call-action{border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#222);padding:8px 12px;cursor:pointer;font-size:18px;flex:0 0 auto}.nx-call-action:hover{filter:brightness(.95)}.nx-call-action:focus-visible{outline:2px solid currentColor;outline-offset:2px}.chat-title{gap:8px}.chat-title-info{min-width:0;flex:1 1 auto}.nx-groups-conversation>.nx-groups-header{gap:8px;flex-wrap:wrap}@media(max-width:600px){.nx-call-action{padding:7px 9px;font-size:17px}}
 
 .nx-call-dialog{border:0;border-radius:18px;padding:0;background:#111827;color:white;width:min(92vw,700px);max-height:90dvh}.nx-call-dialog::backdrop{background:#000b}.nx-call-panel{padding:22px;display:grid;gap:14px}.nx-call-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}.nx-call-videos video{width:100%;max-height:50dvh;aspect-ratio:4/3;object-fit:cover;background:#030712;border-radius:12px}.nx-call-buttons{display:flex;gap:10px;flex-wrap:wrap}.nx-call-buttons button{border:0;border-radius:12px;padding:12px 15px;cursor:pointer}.nx-call-buttons #nxCallEnd{background:#c92d3b;color:white}
+
+/* Dedicated full-screen call page, including mobile standalone PWA. */
+#nxCallDialog.nx-call-dialog{
+ position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;
+ height:100vh!important;height:100dvh!important;max-height:none!important;
+ margin:0!important;border:0!important;border-radius:0!important;padding:0!important;
+ background:linear-gradient(160deg,#10162b,#0a1120 55%,#192943)!important;color:#fff;
+ overflow:hidden;box-sizing:border-box;z-index:2147483600;
+}
+#nxCallDialog .nx-call-panel{
+ width:100%;height:100%;box-sizing:border-box;
+ padding:calc(22px + env(safe-area-inset-top)) clamp(16px,4vw,52px) calc(26px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;
+}
+#nxCallDialog .nx-call-brand{font-size:12px;font-weight:800;letter-spacing:.18em;color:#b5c7df;margin:0}
+#nxCallDialog #nxCallTitle{font-size:clamp(25px,4vw,40px);font-weight:800;margin:12px 0 0;overflow-wrap:anywhere}
+#nxCallDialog #nxCallStatus{color:#c4d3e7;font-size:15px;line-height:1.5}
+#nxCallDialog .nx-call-videos{width:min(100%,1100px);min-height:0;flex:1;align-content:center;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#nxCallDialog .nx-call-videos:empty::before{content:"☎";display:grid;place-items:center;font-size:clamp(75px,18vw,150px);color:#adc4eb;opacity:.8;height:100%;min-height:140px}
+#nxCallDialog .nx-call-videos video{width:100%;max-height:min(62dvh,720px);object-fit:cover}
+#nxCallDialog .nx-call-buttons{margin-top:auto;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;width:100%;max-width:780px}
+#nxCallDialog .nx-call-buttons button{padding:14px 18px;border-radius:28px;min-height:52px;font-weight:700;background:#2a3b55;color:white}
+#nxCallDialog #nxCallAccept{background:#188c60;color:#fff}
+#nxCallDialog #nxCallEnd{background:#dc3545;color:white}
+#nxCallDialog button[hidden]{display:none!important}
+@media(max-width:600px){#nxCallDialog .nx-call-buttons{gap:9px}#nxCallDialog .nx-call-buttons button{flex:1 1 42%;padding:12px 9px}#nxCallDialog .nx-call-videos{grid-template-columns:1fr}}
