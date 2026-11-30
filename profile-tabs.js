@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     let stats=[];
     if(ids.length){const {data:likes,error:le}=await sb.from("nexora_post_likes").select("post_id").in("post_id",ids);if(le)throw le;stats=likes||[];}
     const rows=(videos||[]).filter(v=>/^https:\/\//i.test(v.media_url||""));
-    pane.innerHTML=rows.length?'<div class="nx-video-grid">'+rows.map(v=>'<button type="button" class="nx-video-tile" data-open-reel="'+esc(v.id)+'" aria-label="Videoya bax"><video src="'+esc(v.media_url)+'" preload="metadata" muted playsinline></video><span class="nx-video-overlay"><span>▶ Video</span><span>♥ '+stats.filter(x=>x.post_id===v.id).length+'</span></span></button>').join("")+'</div>':'<div class="empty-state">Hələ video paylaşmamısan.</div>';
+    pane.innerHTML=rows.length?'<div class="nx-video-grid">'+rows.map(v=>'<button type="button" class="nx-video-tile" data-open-reel="'+esc(v.id)+'" data-video-owner="'+esc(user.id)+'" aria-label="Videoya bax"><video src="'+esc(v.media_url)+'" preload="metadata" muted playsinline></video><span class="nx-video-overlay"><span>▶ Video</span><span>♥ '+stats.filter(x=>x.post_id===v.id).length+'</span></span></button>').join("")+'</div>':'<div class="empty-state">Hələ video paylaşmamısan.</div>';
     return;
    }
    const [postLikes]=await Promise.all([
@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function select(tab){active=tab;tabs.forEach(b=>{const on=b.dataset.profileTab===tab;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));});Object.entries(panes).forEach(([k,v])=>{if(v)v.hidden=k!==tab;});update();}
  tabs.forEach(b=>b.addEventListener("click",()=>select(b.dataset.profileTab)));
- profile.addEventListener("click",e=>{const reel=e.target.closest("[data-open-reel]");if(reel){window.nexoraOpenReel?.(reel.dataset.openReel);return;}const post=e.target.closest("[data-open-post]");if(post){location.hash="feed";document.querySelector('[data-page="feed"]')?.click();}});
+ profile.addEventListener("click",e=>{const reel=e.target.closest("[data-open-reel]");if(reel){window.nexoraOpenProfileVideo?.(reel.dataset.openReel,reel.dataset.videoOwner);return;}const post=e.target.closest("[data-open-post]");if(post){location.hash="feed";document.querySelector('[data-page="feed"]')?.click();}});
  document.querySelectorAll('[data-page="profile"]').forEach(b=>b.addEventListener("click",()=>{if(active!=="posts")update();}));
  select("posts");
 });
