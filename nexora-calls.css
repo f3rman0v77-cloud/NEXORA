@@ -54,3 +54,26 @@
 #nxCallDialog #nxCallDeviceNote{position:relative;z-index:4;max-width:540px;margin:0;padding:10px 14px;border:1px solid #c09cff70;border-radius:12px;background:#4c327b88;color:#fff;font-size:13px;line-height:1.5;text-align:center}
 #nxCallDialog #nxCallDeviceNote[hidden]{display:none!important}
 #nxCallDialog .nx-call-buttons button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Desktop headset and microphone choice during NEXORA calls. */
+#nxCallDialog .nx-call-device-tools{
+ position:relative;z-index:4;display:flex;align-items:center;justify-content:center;
+ gap:8px;flex-wrap:wrap;width:min(100%,620px);padding:8px 10px;
+ border:1px solid #ffffff27;border-radius:15px;background:#121322ae;
+ backdrop-filter:blur(8px);box-sizing:border-box;
+}
+#nxCallDialog .nx-call-device-tools label{font-size:12px;color:#e1d5fa;font-weight:700}
+#nxCallDialog .nx-call-device-tools select{
+ max-width:260px;min-width:125px;flex:1 1 180px;height:38px;border-radius:9px;
+ padding:5px 9px;border:1px solid #8573a7;background:#1f1b33;color:#fff;
+ font-size:13px;
+}
+#nxCallDialog .nx-call-device-tools button{
+ padding:10px 12px;background:#49347e;color:#fff;border:1px solid #8569c0;
+ border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+}
+@media(max-width:520px){
+ #nxCallDialog .nx-call-device-tools{padding:7px;gap:6px}
+ #nxCallDialog .nx-call-device-tools select{max-width:none;flex-basis:140px}
+ #nxCallDialog .nx-call-device-tools button{padding:8px}
+}
