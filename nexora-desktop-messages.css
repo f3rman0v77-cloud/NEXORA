@@ -1,0 +1,103 @@
+/* NEXORA: PC-only long conversation lists. Keep mobile behavior unchanged. */
+@media (min-width: 721px) {
+  #messages {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #messages #chatLayout {
+    display: grid;
+    grid-template-columns: minmax(245px, 31%) minmax(0, 1fr);
+    width: 100% !important;
+    max-width: 100% !important;
+    height: clamp(530px, calc(100dvh - 205px), 850px) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+  #messages #chatLayout > .chat-list,
+  #messages #chatLayout > .chat-window {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+  }
+  #messages #chatLayout > .chat-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px;
+    padding: 12px !important;
+  }
+  #messages #chatContacts {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #7951ab transparent;
+  }
+  #messages #chatContacts > .chat-person {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #messages #chatContacts .chat-person-details {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #messages #chatContacts .chat-person-details strong,
+  #messages #chatContacts .chat-person-details small {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  #messages #chatContacts .chat-person-meta {
+    flex: 0 0 auto;
+    max-width: 30%;
+    min-width: 0;
+  }
+  #messages #chatPicker {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  #messages #chatPicker[hidden] { display: none !important; }
+  #messages #chatPickerList {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #7951ab transparent;
+  }
+  #messages #chatLayout .chat-window {
+    display: flex;
+    flex-direction: column;
+  }
+  #messages #chatLayout .chat-title,
+  #messages #chatLayout .chat-form,
+  #messages #chatLayout .chat-media-preview {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  #messages #chatLayout #chatMessages {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+  }
+}
