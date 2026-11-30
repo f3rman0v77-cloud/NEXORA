@@ -8,6 +8,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(!avatar||!original)return;
    avatar.innerHTML=original.innerHTML;
    avatar.className=original.className;
+   // The profile picture is applied as an inline CSS background on composerAvatar.
+   // Copy the style too, otherwise this visible composer avatar stays blank.
+   avatar.style.cssText=original.style.cssText;
+   avatar.setAttribute("aria-label",original.getAttribute("aria-label")||"Profil şəkli");
    avatar.id="nxRefComposerAvatar";
  };
  sync();
