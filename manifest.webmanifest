@@ -5,9 +5,9 @@
   "id": "/",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
-  "background_color": "#17142e",
-  "theme_color": "#201a50",
+  "display": "fullscreen",
+  "background_color": "#080812",
+  "theme_color": "#100d21",
   "lang": "az",
   "icons": [
     {
@@ -26,5 +26,9 @@
   "categories": [
     "social"
   ],
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
 }
