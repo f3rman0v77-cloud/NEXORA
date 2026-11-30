@@ -1,0 +1,130 @@
+/* NEXORA Reels immersion, scoped exclusively to the active Reels page. */
+body:has(#reels.page.active){overflow:hidden!important;background:#08070d!important}
+body:has(#reels.page.active)>.topbar{display:none!important}
+body:has(#reels.page.active) .layout{margin:0!important;padding:0!important;max-width:none!important}
+body:has(#reels.page.active) .layout>main{margin:0!important;padding:0!important;max-width:none!important}
+body:has(#reels.page.active) .layout>.rightbar{display:none!important}
+body:has(#reels.page.active) .layout>.sidebar{visibility:hidden!important;pointer-events:none!important}
+#reels.page.active{
+ display:block!important;position:fixed!important;inset:0!important;
+ margin:0!important;padding:0!important;width:100vw!important;max-width:100vw!important;
+ height:100dvh!important;min-height:0!important;z-index:80!important;
+ overflow:hidden!important;background:radial-gradient(circle at 50% 45%,#1b112e,#07070e 65%)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ animation:none!important;
+}
+#reels.page.active .nx-reels-top{
+ position:absolute!important;top:max(13px,env(safe-area-inset-top))!important;
+ left:clamp(12px,2vw,30px)!important;right:clamp(12px,2vw,30px)!important;
+ z-index:10!important;margin:0!important;max-width:none!important;width:auto!important;
+ pointer-events:none!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:12px!important;
+}
+#reels.page.active .nx-reels-top>div{display:none!important}
+#reels.page.active .nx-reels-top button{
+ pointer-events:auto!important;position:relative;
+ min-height:42px!important;min-width:42px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:10px 13px!important;margin:0!important;
+ color:#fff!important;border:1px solid #ffffff47!important;border-radius:14px!important;
+ background:#160f2680!important;backdrop-filter:blur(12px)!important;
+ font:750 13px system-ui,sans-serif!important;box-shadow:none!important;
+}
+#reels.page.active .nx-reels-top .nx-reels-add{margin-left:auto!important;background:linear-gradient(110deg,#8a36ea,#5d21b8)!important;border-color:#a26def9a!important}
+#reels.page.active .nx-reels-exit{font-size:22px!important}
+#reels.page.active #nxReelsFeed{
+ width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+ min-height:0!important;position:absolute!important;inset:0!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important;
+ overscroll-behavior:contain!important;background:transparent!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel{
+ height:100%!important;min-height:100%!important;width:100%!important;
+ max-width:none!important;margin:0!important;scroll-snap-align:start!important;
+ scroll-snap-stop:always!important;position:relative!important;
+ background:#050509!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel video{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+ position:absolute!important;inset:0!important;object-fit:contain!important;background:#050509!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel::after{inset:35% 0 0!important;background:linear-gradient(transparent,#03030aa8 70%,#03020ae0)!important}
+#reels.page.active #nxReelsFeed .nx-reel-info{
+ left:max(18px,calc((100vw - 510px)/2 + 14px))!important;
+ right:max(88px,calc((100vw - 510px)/2 + 75px))!important;
+ bottom:clamp(35px,6vh,74px)!important;gap:8px!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel-actions{
+ right:max(16px,calc((100vw - 510px)/2 + 11px))!important;
+ bottom:clamp(35px,6vh,74px)!important;gap:12px!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel-caption{font-size:14px!important;max-height:5.5em}
+#reels.page.active #nxReelsFeed .nx-reel-actions button{
+ min-width:58px!important;min-height:59px!important;
+ border-radius:17px!important;background:#140c279c!important;border-color:#d6b3ff4a!important;
+}
+#reels.page.active #nxReelsFeed .nx-reel-actions button.liked{background:#682452aa!important;border-color:#fc7cc3!important}
+#reels.page.active #nxReelsFeed .nx-reel-progress{height:3px}
+#reels.page.active .nx-reels-scroll-help{display:none!important}
+/* The account profile retains its normal layout; only a gallery is added. */
+#nxProfileReels .nx-reels-profile-grid,
+#nxPublicProfile .nx-reels-profile-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:3px;overflow:hidden;min-width:0;margin:14px 0 24px;
+}
+.nx-reels-profile-card{
+ width:100%!important;aspect-ratio:9/16;max-height:390px;position:relative;
+ display:block;min-width:0;padding:0!important;border:0!important;border-radius:6px!important;
+ background:linear-gradient(130deg,#29153a,#08090d)!important;
+ overflow:hidden;cursor:pointer;text-align:left;color:#fff;
+}
+.nx-reels-profile-card video{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;pointer-events:none}
+.nx-reels-profile-card::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000b);pointer-events:none}
+.nx-reels-profile-card .nx-reels-profile-play{
+ position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;
+ width:30px;height:30px;border-radius:10px;background:#120d20a1;
+ border:1px solid #ca8eff65;backdrop-filter:blur(8px)
+}
+.nx-reels-profile-card .nx-reels-profile-play svg{height:18px;width:18px;fill:#fff;stroke:none}
+.nx-reels-profile-card .nx-reels-profile-caption{
+ position:absolute;bottom:10px;left:10px;right:10px;z-index:1;
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font-size:12px;font-weight:700;color:#fff;text-shadow:0 2px 5px #000;
+}
+#nxPublicProfile .nx-public-content-tabs{
+ margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;
+}
+#nxPublicProfile .nx-public-content-tabs button{
+ border:1px solid var(--line);border-radius:12px;padding:11px 18px;
+ font:750 13px system-ui,sans-serif;background:var(--surface);
+ color:var(--ink);cursor:pointer;
+}
+#nxPublicProfile .nx-public-content-tabs button.active{
+ border-color:#a668f4;background:#7d31cd33;color:#bc82ff;
+}
+#nxPublicProfile .nx-profile-reels-public[hidden],
+#nxPublicProfile .nx-profile-posts[hidden]{display:none!important}
+@media(min-width:801px){
+ #reels.page.active #nxReelsFeed .nx-reel video{object-fit:contain!important}
+ #reels.page.active .nx-reels-top{max-width:none!important}
+}
+@media(max-width:800px){
+ body:has(#reels.page.active) .layout>.sidebar{
+  visibility:visible!important;pointer-events:auto!important;z-index:100!important;
+ }
+ #reels.page.active{height:100dvh!important}
+ #reels.page.active .nx-reels-top{top:max(8px,env(safe-area-inset-top))!important;left:10px!important;right:10px!important}
+ #reels.page.active .nx-reels-top .nx-reels-add{font-size:12px!important;padding:10px 11px!important;min-height:39px!important}
+ #reels.page.active #nxReelsFeed{height:calc(100% - 73px - env(safe-area-inset-bottom))!important}
+ #reels.page.active #nxReelsFeed .nx-reel-info{left:12px!important;right:76px!important;bottom:23px!important}
+ #reels.page.active #nxReelsFeed .nx-reel-actions{right:8px!important;bottom:24px!important;gap:9px!important}
+ #reels.page.active #nxReelsFeed .nx-reel-actions button{min-width:52px!important;min-height:52px!important}
+ #nxProfileReels .nx-reels-profile-grid,#nxPublicProfile .nx-reels-profile-grid{gap:2px}
+ .nx-reels-profile-card{border-radius:3px!important}
+ .nx-reels-profile-card .nx-reels-profile-caption{font-size:10px}
+}
+@media(max-width:380px){
+ #reels.page.active .nx-reels-top .nx-reels-add span{display:none!important}
+ #reels.page.active .nx-reels-top .nx-reels-add{min-width:42px!important}
+}
