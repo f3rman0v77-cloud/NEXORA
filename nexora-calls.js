@@ -1,25 +1,74 @@
 /* NEXORA WebRTC calling: Supabase SQL migration required. */
 (()=>{'use strict';
 const sb=()=>window.nexoraSupabase;
-let self=null,directTarget=null,groupTarget=null,call=null,stream=null,peers=new Map(),channel=null,incomingChannel=null,seen=new Set(),pending=new Map(),ringTimer=null,ringContext=null,connectedAt=0,elapsedInterval=null,signalQueue=Promise.resolve(),callTimeout=null;
+let self=null,directTarget=null,groupTarget=null,call=null,stream=null,peers=new Map(),channel=null,incomingChannel=null,seen=new Set(),pending=new Map(),ringTimer=null,ringContext=null,connectedAt=0,elapsedInterval=null,signalQueue=Promise.resolve(),callTimeout=null,preferredMicId='';
 const $=id=>document.getElementById(id);
 const modal=document.createElement('dialog');modal.id='nxCallDialog';modal.className='nx-call-dialog';
-modal.innerHTML='<section class="nx-call-panel"><p class="nx-call-brand">NEXORA · Zəng</p><h2 id="nxCallTitle">Zəng</h2><p id="nxCallStatus" role="status">Bağlanır...</p><p id="nxCallDeviceNote" role="status" hidden></p><p id="nxCallDuration" aria-label="Danışıq müddəti" hidden>00:00</p><div id="nxCallVideos" class="nx-call-videos"></div><div class="nx-call-buttons"><button type="button" id="nxCallAccept" hidden>Qəbul et</button><button type="button" id="nxCallMute">Mikrofon</button><button type="button" id="nxCallCamera">Kamera</button><button type="button" id="nxCallEnd">Zəngi bitir</button></div></section>';
+modal.innerHTML='<section class="nx-call-panel"><p class="nx-call-brand">NEXORA · Zəng</p><h2 id="nxCallTitle">Zəng</h2><p id="nxCallStatus" role="status">Bağlanır...</p><p id="nxCallDeviceNote" role="status" hidden></p><div class="nx-call-device-tools"><label for="nxCallMicrophone">Mikrofon</label><select id="nxCallMicrophone" aria-label="Zəngdə istifadə ediləcək mikrofon"><option value="">Standart mikrofon</option></select><button type="button" id="nxCallRefreshDevices">Mikrofonları yoxla</button></div><p id="nxCallDuration" aria-label="Danışıq müddəti" hidden>00:00</p><div id="nxCallVideos" class="nx-call-videos"></div><div class="nx-call-buttons"><button type="button" id="nxCallAccept" hidden>Qəbul et</button><button type="button" id="nxCallMute">Mikrofon</button><button type="button" id="nxCallCamera">Kamera</button><button type="button" id="nxCallEnd">Zəngi bitir</button></div></section>';
 document.body.append(modal);
 const say=t=>{$('nxCallStatus').textContent=t};
 const deviceMessage=t=>{const n=$('nxCallDeviceNote');if(!n)return;n.textContent=t||'';n.hidden=!t};
+async function loadMicrophones(){
+ const select=$('nxCallMicrophone');
+ if(!navigator.mediaDevices?.enumerateDevices){deviceMessage('Brauzer mikrofon siyahısını dəstəkləmir.');return;}
+ try{
+  const devices=await navigator.mediaDevices.enumerateDevices();
+  const inputs=devices.filter(d=>d.kind==='audioinput');
+  select.replaceChildren(new Option('Standart mikrofon',''));
+  inputs.forEach((d,i)=>select.add(new Option(d.label||('Mikrofon '+(i+1)),d.deviceId)));
+  if(preferredMicId&&inputs.some(d=>d.deviceId===preferredMicId))select.value=preferredMicId;
+  else if(preferredMicId){preferredMicId='';select.value='';}
+  if(!inputs.length)deviceMessage('Windows və ya brauzer mikrofon görmür. Mikrofona icazə ver və cihazı yoxla.');
+ }catch(err){console.warn('Microphone enumeration',err);deviceMessage('Mikrofon siyahısını oxumaq mümkün olmadı. Brauzer icazələrini yoxla.');}
+}
+const audioConstraint=()=>preferredMicId?{deviceId:{ideal:preferredMicId},echoCancellation:true,noiseSuppression:true,autoGainControl:true}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+async function changeMicrophone(){
+ if(!call){await loadMicrophones();return;}
+ try{
+  const next=await navigator.mediaDevices.getUserMedia({audio:audioConstraint(),video:false});
+  const track=next.getAudioTracks()[0];
+  if(!track)throw Error('Mikrofon tapılmadı.');
+  const previous=stream;
+  const oldAudio=previous?.getAudioTracks()||[];
+  const replaced=[];
+  for(const pc of peers.values()){
+    let sender=pc.getSenders().find(s=>s.track?.kind==='audio');
+    if(!sender){
+      const tx=pc.getTransceivers().find(t=>t.receiver?.track?.kind==='audio');
+      if(tx){sender=tx.sender;tx.direction='sendrecv';}
+    }
+    if(sender){await sender.replaceTrack(track);replaced.push(pc);}
+    else{pc.addTrack(track,stream||next);replaced.push(pc);}
+  }
+  if(!stream)stream=new MediaStream();
+  for(const t of oldAudio){stream.removeTrack(t);t.stop();}
+  stream.addTrack(track);
+  $('nxCallMute').disabled=false;
+  deviceMessage('Mikrofon aktivdir: '+(track.label||'standart mikrofon'));
+  for(const [id,pc] of peers) {
+    if(pc.signalingState==='stable'&&pc.getTransceivers().some(t=>t.sender.track===track&&t.direction==='sendrecv'&&t.currentDirection==='recvonly')){
+      const offer=await pc.createOffer();await pc.setLocalDescription(offer);await send(id,{type:'offer',sdp:pc.localDescription.toJSON()});
+    }
+  }
+  await loadMicrophones();
+ }catch(err){
+  console.warn('Microphone change:',err);
+  deviceMessage(err.name==='NotAllowedError'?'Mikrofona giriş qadağandır. Brauzer icazələrini aktiv et.':'Mikrofon qoşulmadı: '+(err.message||'cihazı yoxla'));
+ }
+}
 async function acquireMedia(mode){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Bu brauzerdə mikrofon və kamera üçün HTTPS dəstəyi mövcud deyil.');
   // A missing camera must not prevent voice communication.
   try{
-    const captured=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});
+    const captured=await navigator.mediaDevices.getUserMedia({audio:audioConstraint(),video:mode==='video'});
     deviceMessage('');
+    void loadMicrophones();
     return captured;
   }catch(err){
     if(!['NotFoundError','DevicesNotFoundError','OverconstrainedError'].includes(err?.name))throw err;
     if(mode==='video'){
       try{
-        const audioOnly=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+        const audioOnly=await navigator.mediaDevices.getUserMedia({audio:audioConstraint(),video:false});
         deviceMessage('Kamera tapılmadı. Qarşı tərəfin görüntüsünü görə bilərsən, sənin kameran bağlıdır.');
         return audioOnly;
       }catch(audioErr){
@@ -68,6 +117,6 @@ async function accept(){try{stopRing();$('nxCallMute').hidden=false;$('nxCallCam
 async function init(){try{await auth();if(incomingChannel)await sb().removeChannel(incomingChannel);incomingChannel=sb().channel('nx-incoming-'+self).on('postgres_changes',{event:'INSERT',schema:'public',table:'nexora_calls'},e=>incoming(e.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'nexora_calls'},e=>{if(call?.id===e.new.id&&e.new.status==='ended')end(false).catch(console.error);}).subscribe();const {data}=await sb().from('nexora_calls').select('*').eq('status','ringing').order('created_at',{ascending:false}).limit(10);for(const item of data||[])if(item.caller_id!==self){incoming(item);break;}const requested=location.hash.match(/call=([0-9a-f-]{36})/i)?.[1];if(requested&&!call){const {data:requestedCall}=await sb().from('nexora_calls').select('*').eq('id',requested).single();if(requestedCall){await incoming(requestedCall);if(call?.id===requested&&/call-action=decline/.test(location.hash))await end();}}}catch(e){console.warn('Calls not configured:',e.message)}}
 window.addEventListener('hashchange',async()=>{if(call||!self)return;const id=location.hash.match(/call=([0-9a-f-]{36})/i)?.[1];if(!id)return;const {data}=await sb().from('nexora_calls').select('*').eq('id',id).single();if(data){await incoming(data);if(call?.id===id&&/call-action=decline/.test(location.hash))await end();}});
 document.addEventListener('nexora:direct-selected',e=>{directTarget={id:e.detail.userId,name:e.detail.name};});document.addEventListener('nexora:group-selected',e=>{groupTarget={id:e.detail.groupId,name:e.detail.name};});
-function wire(){for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){const b=$(id);if(!b)continue;b.disabled=false;b.addEventListener('click',()=>start(mode,group));}$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',()=>{for(const v of $('nxCallVideos').querySelectorAll('audio,video'))v.play().catch(()=>{});});$('nxCallMute').onclick=()=>{if(!stream)return;for(const t of stream.getAudioTracks())t.enabled=!t.enabled;};$('nxCallCamera').onclick=()=>{if(!stream)return;for(const t of stream.getVideoTracks())t.enabled=!t.enabled;};init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
+function wire(){$('nxCallMicrophone').onchange=e=>{preferredMicId=e.target.value;changeMicrophone().catch(console.error)};$('nxCallRefreshDevices').onclick=()=>loadMicrophones().catch(console.error);void loadMicrophones();for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){const b=$(id);if(!b)continue;b.disabled=false;b.addEventListener('click',()=>start(mode,group));}$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',()=>{for(const v of $('nxCallVideos').querySelectorAll('audio,video'))v.play().catch(()=>{});});$('nxCallMute').onclick=()=>{if(!stream)return;for(const t of stream.getAudioTracks())t.enabled=!t.enabled;};$('nxCallCamera').onclick=()=>{if(!stream)return;for(const t of stream.getVideoTracks())t.enabled=!t.enabled;};init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire,{once:true});else wire();
 })();
