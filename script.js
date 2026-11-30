@@ -765,6 +765,9 @@ themeToggle?.addEventListener("click", () => {
             };
         });
     }
+    document.addEventListener("nexora:reel-stats-changed", () => {
+        if (activeAccount) refreshPosts().catch(error => console.warn("Reels shared stats:", error));
+    });
     async function refreshPosts() {
         try { await loadPosts(); }
         catch (error) { console.error("Posts load:", error); showToast("Paylaşımları yükləmək mümkün olmadı."); }
