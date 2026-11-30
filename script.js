@@ -576,6 +576,28 @@ themeToggle?.addEventListener("click", () => {
         post.append(comments);
         return post;
     }
+    // Instagram-style double tap: like only, never unlike on second gesture.
+    // Click delegation also supports newly rendered posts in other profiles.
+    let nxPostLastTap = {id:"",at:0};
+    document.addEventListener("click",event=>{
+        const card=event.target.closest(".post-card");
+        if(!card || event.target.closest("button,a,input,textarea,form,.comments,.post-actions"))return;
+        const media=event.target.closest("img,video,.post-copy,.post-media");
+        if(!media)return;
+        const now=Date.now(),id=card.dataset.postId;
+        if(id && nxPostLastTap.id===id && now-nxPostLastTap.at<340){
+            nxPostLastTap={id:"",at:0};
+            const like=card.querySelector(".like-button");
+            if(like && !like.disabled && !like.classList.contains("liked")){
+                like.click();
+            }
+            const flash=document.createElement("span");
+            flash.className="nx-post-double-heart";
+            flash.textContent="♥";
+            card.append(flash);
+            setTimeout(()=>flash.remove(),700);
+        }else nxPostLastTap={id,at:now};
+    });
     // Şərhin bəyənmə düyməsi: ürək + say (yenilənəndən sonra da bazadan gəlir)
     function nxSetCommentLikeUI(button, liked, count) {
         button.classList.toggle("liked", liked);
@@ -4415,7 +4437,7 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
                 videoRows.forEach(item=>{
                     const button=document.createElement("button");
                     button.type="button";button.className="nx-video-tile";
-                    button.setAttribute("aria-label","Videonu Reels-də aç");
+                    button.setAttribute("aria-label","Profil videolarına bax");
                     const video=document.createElement("video");
                     video.src=item.media_url;video.preload="metadata";video.muted=true;video.playsInline=true;
                     const overlay=document.createElement("span");overlay.className="nx-video-overlay";
@@ -4423,8 +4445,7 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
                     const count=document.createElement("span");count.textContent="♥ "+(likeCounts.get(item.id)||0);
                     overlay.append(title,count);button.append(video,overlay);
                     button.addEventListener("click",()=>{
-                        nxCloseProfile();
-                        window.nexoraOpenReel?.(item.id);
+                        window.nexoraOpenProfileVideo?.(item.id,profile.id);
                     });
                     grid.append(button);
                 });
