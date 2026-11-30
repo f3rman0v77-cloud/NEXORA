@@ -115,3 +115,32 @@
 @media(prefers-reduced-motion:reduce){
   .sidebar .main-nav .nav-link .nx-nav-symbol svg{transition:none!important}
 }
+
+/* Menu cards use the exact same icon paths and visual treatment as the desktop sidebar. */
+#nxMenu .nx-reels-menu-grid>a>.nx-nav-symbol{
+  grid-row:span 2;
+  display:grid!important;
+  place-items:center!important;
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  border-radius:14px!important;
+  background:color-mix(in srgb,#8d43ec 15%,var(--surface))!important;
+  color:#b77dff!important;
+  padding:0!important;
+  font-size:0!important;
+}
+#nxMenu .nx-reels-menu-grid>a>.nx-nav-symbol svg{
+  display:block!important;
+  width:24px!important;
+  height:24px!important;
+  max-width:none!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  stroke-width:1.9!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#nxMenu .nx-reels-menu-grid>a:hover>.nx-nav-symbol{
+  background:color-mix(in srgb,#8d43ec 24%,var(--surface))!important;
+}
