@@ -42,7 +42,8 @@
     <script src="match-center.js" defer></script>
     <script src="social-polls.js?v=3" defer></script>
     <script src="poll-channels.js?v=21" defer></script>
-    <script src="nexora-reels.js?v=2" defer></script>
+    <script src="nexora-reels.js?v=3" defer></script>
+    <script src="nexora-reels-profile.js?v=1" defer></script>
     <script src="profile-tabs.js" defer></script>
     <script>
     if ("serviceWorker" in navigator) {
@@ -60,6 +61,7 @@
     <link rel="stylesheet" href="nexora-group-about.css?v=1">
     <link rel="stylesheet" href="nexora-auth-clean.css?v=1">
     <link rel="stylesheet" href="nexora-launch.css?v=1">
+    <link rel="stylesheet" href="nexora-reels-immersive.css?v=1">
     <link rel="stylesheet" href="nexora-navigation.css?v=2">
     <script src="poll-duration-ui.js?v=1" defer></script>
 </head>
@@ -113,7 +115,7 @@
 
         <main>
             <section class="page" id="reels">
-  <div class="nx-reels-top"><div><span class="nx-reels-eyebrow">NEXORA VİDEO</span><h1>Reels</h1></div><button id="nxReelsUploadOpen" type="button" class="nx-reels-add">＋ Reel paylaş</button></div>
+  <div class="nx-reels-top"><div><span class="nx-reels-eyebrow">NEXORA VİDEO</span><h1>Reels</h1></div><button id="nxReelsExit" type="button" class="nx-reels-exit" aria-label="Ana səhifəyə qayıt">←</button><button id="nxReelsUploadOpen" type="button" class="nx-reels-add" aria-label="Yeni Reel paylaş">＋ <span>Reel paylaş</span></button></div>
   <div id="nxReelsFeed" class="nx-reels-feed" role="feed" aria-label="NEXORA Reels"><div class="nx-reels-empty">Reels yüklənir...</div></div>
   <div class="nx-reels-scroll-help">Növbəti videoya keçmək üçün yuxarı sürüşdür</div>
 </section>
@@ -235,7 +237,7 @@
                 <div class="page-heading"><div><p class="eyebrow">SƏNİN HESABIN</p><h1>Profilim</h1></div><button class="outline-button settings-button" id="openSettings" type="button" aria-haspopup="dialog">⚙ <span>Ayarlar</span></button></div>
                 <div class="profile-card"><div class="profile-cover"></div><div class="profile-info"><div class="avatar profile-avatar" id="profileAvatar">NM</div><div class="profile-name"><h2 id="profileName">NEXORA istifadəçisi</h2><p id="profileBio">@istifadeci</p></div><div class="profile-stats"><div><strong id="postCount">0</strong><small>Paylaşımlar</small></div><button id="followerCount" type="button"><strong>0</strong><small>İzləyicilərim</small></button><button id="followingCount" type="button"><strong>0</strong><small>İzlədiklərim</small></button></div></div></div>
                 <div id="followUsers" hidden></div>
-                <div class="profile-posts nx-profile-content"><div class="nx-profile-tabs" role="tablist" aria-label="Profil məzmunu"><button type="button" class="active" role="tab" aria-selected="true" data-profile-tab="posts">Paylaşımlarım</button><button type="button" role="tab" aria-selected="false" data-profile-tab="polls">Anketlərim</button><button type="button" role="tab" aria-selected="false" data-profile-tab="likes">Bəyəndiklərim</button></div><div id="myPosts" role="tabpanel"><div class="empty-state">Lentdə paylaşım etdikcə onlar burada görünəcək.</div></div><div id="nxProfilePolls" role="tabpanel" hidden></div><div id="nxProfileLikes" role="tabpanel" hidden></div></div>
+                <div class="profile-posts nx-profile-content"><div class="nx-profile-tabs" role="tablist" aria-label="Profil məzmunu"><button type="button" class="active" role="tab" aria-selected="true" data-profile-tab="posts">Paylaşımlarım</button><button type="button" role="tab" aria-selected="false" data-profile-tab="polls">Anketlərim</button><button type="button" role="tab" aria-selected="false" data-profile-tab="likes">Bəyəndiklərim</button><button type="button" role="tab" aria-selected="false" data-profile-tab="reels">Reels</button></div><div id="myPosts" role="tabpanel"><div class="empty-state">Lentdə paylaşım etdikcə onlar burada görünəcək.</div></div><div id="nxProfilePolls" role="tabpanel" hidden></div><div id="nxProfileLikes" role="tabpanel" hidden></div><div id="nxProfileReels" role="tabpanel" hidden></div></div>
                             </section>
             <section class="page" id="notifications"><div class="page-heading"><div><p class="eyebrow">SƏNİN İCMAN</p><h1>Bildirişlər</h1></div><button class="outline-button" id="notificationsBack" type="button">← Geri</button></div><div id="fullNotificationList" class="full-notification-list"><div class="empty-state">Hələ bildiriş yoxdur.</div></div></section>
             <section class="page" id="postView"><div class="page-heading"><div><p class="eyebrow">BİLDİRİŞDƏN</p><h1>Paylaşım</h1></div><button class="outline-button" id="postViewBack" type="button">← Geri</button></div><div id="postViewBody" class="posts-list"></div></section>
