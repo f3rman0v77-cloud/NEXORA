@@ -6,8 +6,12 @@ document.addEventListener("DOMContentLoaded", () => {
  const mount=document.createElement("div");
  mount.id="nxGroupsRoot";mount.className="page";mount.hidden=true;
  mount.innerHTML=`<div class="nx-groups-header"><button type="button" id="nxGroupsBack">← Şəxsi mesajlar</button><h2>Qrup söhbətləri</h2><button type="button" id="nxNewGroup">＋ Qrup yarat</button></div>
- <div class="nx-groups-layout"><aside class="nx-groups-sidebar"><label class="nx-group-filter">⌕ <input id="nxGroupFilter" type="search" placeholder="Qrupları axtar..." aria-label="Qrupları axtar"></label><div id="nxGroupList" class="nx-groups-list"></div></aside><div class="nx-groups-conversation"><div class="nx-groups-header"><span class="nx-group-title-wrap"><span id="nxGroupAvatar" class="nx-group-avatar">👥</span><strong id="nxGroupTitle">Qrup seç</strong></span><button type="button" id="nxGroupVoiceCall" class="nx-call-action nx-call-header-action" aria-label="Qrup səsli zəngi" title="Qrup səsli zəngi" hidden><span class="nx-call-header-icon"><svg class="nx-call-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v2a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h2a2 2 0 0 1 2 1.7l.4 2.8a2 2 0 0 1-.6 1.8L7.1 10a16 16 0 0 0 6.9 6.9l1.7-1.8a2 2 0 0 1 1.8-.6l2.8.4A2 2 0 0 1 22 16.9Z"/></svg></span></button><button type="button" id="nxGroupVideoCall" class="nx-call-action nx-call-header-action nx-call-header-video" aria-label="Qrup görüntülü zəngi" title="Qrup görüntülü zəngi" hidden><span class="nx-call-header-icon"><svg class="nx-call-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span></button><button type="button" id="nxGroupInfo" hidden>ⓘ Qrup haqqında</button><button type="button" id="nxChangeGroupLogo" hidden>Loqonu dəyiş</button><button type="button" id="nxLeaveGroup" hidden>Qrupdan çıx</button></div><div id="nxGroupMessages" class="nx-group-messages"></div><div id="nxGroupExtras" class="nx-group-extras" hidden><button type="button" id="nxGroupAttach">📎 Şəkil / video</button><button type="button" id="nxGroupSticker">☺ Stiker</button><button type="button" id="nxGroupShare">↗ Paylaşım / hekayə / anket</button></div><input id="nxGroupMediaFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden><form id="nxGroupSendForm"><button type="button" id="nxGroupExtrasToggle" aria-label="Əlavə et">＋</button><button type="button" id="nxGroupStickerQuick" aria-label="Stiker seç" aria-expanded="false">☺</button><div id="nxGroupStickerPanel" class="nx-group-stickers" hidden></div><input id="nxGroupText" maxlength="4000" placeholder="Qrupa mesaj yaz..."><button type="submit">Göndər ➤</button></form></div></div>
- <dialog id="nxGroupDialog"><form id="nxGroupCreateForm" class="nx-group-create"><h2>Yeni qrup</h2><label>Qrup adı<input id="nxGroupName" minlength="2" maxlength="60" required></label><label>Qrup loqosu (istəyə bağlı)<input id="nxGroupLogo" type="file" accept="image/png,image/jpeg,image/webp"></label><label>İştirakçı axtar<input id="nxGroupSearch" type="search" placeholder="İstifadəçi adı"></label><div id="nxGroupCandidates"></div><div class="nx-group-actions"><button type="button" id="nxGroupCancel">Ləğv et</button><button type="submit">Qrupu yarat</button></div></form></dialog><dialog id="nxGroupInfoDialog"><div class="nx-group-info-head"><h2>Qrup haqqında</h2><button type="button" id="nxGroupInfoClose">✕</button></div><div id="nxGroupInfoSummary"></div><label class="nx-group-filter">⌕ <input id="nxGroupMemberSearch" type="search" placeholder="İştirakçı axtar"></label><div id="nxGroupInfoMembers"></div><button type="button" id="nxGroupAddMember" hidden>＋ İştirakçı əlavə et</button></dialog>`;
+ <div class="nx-groups-layout"><aside class="nx-groups-sidebar"><label class="nx-group-filter">⌕ <input id="nxGroupFilter" type="search" placeholder="Qrupları axtar..." aria-label="Qrupları axtar"></label><div id="nxGroupList" class="nx-groups-list"></div></aside><div class="nx-groups-conversation"><div class="nx-groups-header"><span class="nx-group-title-wrap"><span id="nxGroupAvatar" class="nx-group-avatar">👥</span><strong id="nxGroupTitle">Qrup seç</strong></span><button type="button" id="nxGroupVoiceCall" class="nx-call-action nx-call-header-action" aria-label="Qrup səsli zəngi" title="Qrup səsli zəngi" hidden><span class="nx-call-header-icon"><svg class="nx-call-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v2a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h2a2 2 0 0 1 2 1.7l.4 2.8a2 2 0 0 1-.6 1.8L7.1 10a16 16 0 0 0 6.9 6.9l1.7-1.8a2 2 0 0 1 1.8-.6l2.8.4A2 2 0 0 1 22 16.9Z"/></svg></span></button><button type="button" id="nxGroupVideoCall" class="nx-call-action nx-call-header-action nx-call-header-video" aria-label="Qrup görüntülü zəngi" title="Qrup görüntülü zəngi" hidden><span class="nx-call-header-icon"><svg class="nx-call-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span></button><button type="button" id="nxGroupInfo" class="nx-group-about-button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><span>Qrup haqqında</span></button></div><div id="nxGroupMessages" class="nx-group-messages"></div><div id="nxGroupExtras" class="nx-group-extras" hidden><button type="button" id="nxGroupAttach">📎 Şəkil / video</button><button type="button" id="nxGroupSticker">☺ Stiker</button><button type="button" id="nxGroupShare">↗ Paylaşım / hekayə / anket</button></div><input id="nxGroupMediaFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden><form id="nxGroupSendForm"><button type="button" id="nxGroupExtrasToggle" aria-label="Əlavə et">＋</button><button type="button" id="nxGroupStickerQuick" aria-label="Stiker seç" aria-expanded="false">☺</button><div id="nxGroupStickerPanel" class="nx-group-stickers" hidden></div><input id="nxGroupText" maxlength="4000" placeholder="Qrupa mesaj yaz..."><button type="submit">Göndər ➤</button></form></div></div>
+ <dialog id="nxGroupDialog"><form id="nxGroupCreateForm" class="nx-group-create"><h2>Yeni qrup</h2><label>Qrup adı<input id="nxGroupName" minlength="2" maxlength="60" required></label><label>Qrup loqosu (istəyə bağlı)<input id="nxGroupLogo" type="file" accept="image/png,image/jpeg,image/webp"></label><label>İştirakçı axtar<input id="nxGroupSearch" type="search" placeholder="İstifadəçi adı"></label><div id="nxGroupCandidates"></div><div class="nx-group-actions"><button type="button" id="nxGroupCancel">Ləğv et</button><button type="submit">Qrupu yarat</button></div></form></dialog><dialog id="nxGroupInfoDialog" aria-label="Qrup haqqında"><div class="nx-group-about-page">
+<header class="nx-group-info-head"><button type="button" id="nxGroupInfoClose" aria-label="Söhbətə qayıt">←</button><strong>Qrup haqqında</strong><span>NEXORA</span></header>
+<div class="nx-group-about-scroll"><section class="nx-group-about-hero"><div id="nxGroupAboutLogo"></div><h2 id="nxGroupAboutName"></h2><p id="nxGroupInfoSummary"></p><button type="button" id="nxChangeGroupLogo" class="nx-group-about-edit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16 4a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>Loqonu dəyiş</button></section>
+<section class="nx-group-about-section"><div class="nx-group-about-section-title"><h3>İştirakçılar</h3><button type="button" id="nxGroupAddMember" hidden>＋ Əlavə et</button></div><label class="nx-group-about-search"><span>⌕</span><input id="nxGroupMemberSearch" type="search" placeholder="İştirakçı axtar..." aria-label="İştirakçı axtar"></label><div id="nxGroupInfoMembers"></div></section></div>
+<footer class="nx-group-about-footer"><button type="button" id="nxLeaveGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M12 4h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg>Qrupdan çıx</button></footer></div></dialog>`;
  page.parentElement.append(mount);
  const groupMessageStyle=document.createElement("style");
  groupMessageStyle.textContent=`
@@ -54,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const valid=signature.every((byte,i)=>bytes[i]===byte) && (file.type!=="image/webp" || [87,69,66,80].every((byte,i)=>bytes[i+8]===byte));
     if(!valid)throw Error("Faylın məzmunu seçilmiş şəkil formatına uyğun deyil.");
   }
- async function uploadLogo(g,file){if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2*1024*1024)throw Error("Loqo PNG, JPG və ya WebP formatında, 2 MB-dan kiçik olmalıdır.");await validateLogoFile(file);const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[file.type];const path=`${g.id}/logo-${Date.now()}.${ext}`;const {error}=await sb().storage.from(logoBucket).upload(path,file,{contentType:file.type,upsert:false});if(error)throw new Error("Qrup loqosu Storage yükləməsi: "+error.message);const {error:saveError}=await sb().from("nexora_groups").update({logo_path:path}).eq("id",g.id).eq("owner_id",me);if(saveError)throw new Error("Qrup loqosu bazaya yazılarkən: "+saveError.message);g.logo_path=path;}
+ async function uploadLogo(g,file){if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2*1024*1024)throw Error("Loqo PNG, JPG və ya WebP formatında, 2 MB-dan kiçik olmalıdır.");await validateLogoFile(file);const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[file.type];const path=`${g.id}/logo-${Date.now()}.${ext}`;const {error}=await sb().storage.from(logoBucket).upload(path,file,{contentType:file.type,upsert:false});if(error)throw new Error("Qrup loqosu Storage yükləməsi: "+error.message);const {error:saveError}=await sb().rpc("nx_group_set_logo",{p_group:g.id,p_path:path});if(saveError)throw new Error("Qrup loqosu bazaya yazılarkən: "+saveError.message);g.logo_path=path;}
 
  const customDialog=document.createElement("dialog");customDialog.id="nxGroupActionDialog";customDialog.innerHTML='<div class="nx-action-shell"><h2 id="nxActionTitle"></h2><p id="nxActionDescription"></p><input id="nxActionSearch" type="search" placeholder="İstifadəçi axtar"><div id="nxActionChoices"></div><div class="nx-action-footer"><button type="button" id="nxActionCancel">Ləğv et</button><button type="button" id="nxActionConfirm">Təsdiqlə</button></div></div>';mount.append(customDialog);
  function chooseMember(title,description,candidates,{search=true,confirmText="Əlavə et"}={}){
@@ -111,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!groups.length)list.textContent="Hələ qrup yoxdur. Yeni qrup yarat.";
   const filter=(el("nxGroupFilter")?.value||"").toLocaleLowerCase("az");
   for(const g of groups.filter(g=>g.name.toLocaleLowerCase("az").includes(filter))){const b=document.createElement("button");b.type="button";b.append(logoAvatar(g),document.createTextNode(g.name));b.className="nx-group-entry"+(active?.id===g.id?" selected":"");b.onclick=()=>openGroup(g);list.append(b);}
-  if(active&&!groups.some(g=>g.id===active.id)){active=null;groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxLeaveGroup").hidden=true;el("nxGroupInfo").hidden=true;el("nxGroupMessages").replaceChildren();}
+  if(active&&!groups.some(g=>g.id===active.id)){active=null;el("nxGroupInfoDialog").close();groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxGroupInfo").hidden=true;el("nxGroupMessages").replaceChildren();}
  }
  async function loadMessages(){
   if(!active||!me)return;
@@ -189,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const {error:markError}=await sb().from("nexora_group_members").update({last_read_at:new Date().toISOString()}).eq("group_id",id).eq("user_id",me);
   if(markError)console.warn("Group read receipt:",markError);
  }
- async function openGroup(g){active=g;groupLayout?.classList.add("in-group");el("nxGroupTitle").textContent=g.name;el("nxGroupAvatar").replaceWith(Object.assign(logoAvatar(g),{id:"nxGroupAvatar"}));el("nxGroupInfo").hidden=false;el("nxGroupVoiceCall").hidden=false;el("nxGroupVideoCall").hidden=false;document.dispatchEvent(new CustomEvent("nexora:group-selected",{detail:{groupId:g.id,name:g.name}}));el("nxChangeGroupLogo").hidden=g.owner_id!==me;el("nxLeaveGroup").hidden=false;await loadGroups();await loadMessages();}
+ async function openGroup(g){active=g;groupLayout?.classList.add("in-group");el("nxGroupTitle").textContent=g.name;el("nxGroupAvatar").replaceWith(Object.assign(logoAvatar(g),{id:"nxGroupAvatar"}));el("nxGroupInfo").hidden=false;el("nxGroupVoiceCall").hidden=false;el("nxGroupVideoCall").hidden=false;document.dispatchEvent(new CustomEvent("nexora:group-selected",{detail:{groupId:g.id,name:g.name}}));await loadGroups();await loadMessages();}
  async function loadPeople(){
   const {data,error}=await sb().from("nexora_profiles").select("id,username,name").order("username").limit(1000);
   if(error)throw error;people=data||[];
@@ -252,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
    el("nxGroupDialog").close();await loadGroups();await openGroup(g);
   }catch(err){safeError(err);}finally{loading=false;}
  };
- el("nxChangeGroupLogo").onclick=()=>{if(!active||active.owner_id!==me)return;const picker=document.createElement("input");picker.type="file";picker.accept="image/png,image/jpeg,image/webp";picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;try{await uploadLogo(active,file);await loadGroups();await openGroup(active);}catch(error){console.error(error);void nexoraAlert("Loqo yenilənmədi: "+error.message);}};picker.click();};
+ el("nxChangeGroupLogo").onclick=()=>{if(!active||el("nxChangeGroupLogo").hidden)return;const picker=document.createElement("input");picker.type="file";picker.accept="image/png,image/jpeg,image/webp";picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;try{await uploadLogo(active,file);await loadGroups();await openGroup(active);await renderGroupInfo();}catch(error){console.error(error);void nexoraAlert("Loqo yenilənmədi: "+error.message);}};picker.click();};
  async function sendGroupMessage(payload){if(!active)throw Error("Qrup seç");const {error}=await sb().from("nexora_group_messages").insert({group_id:active.id,sender_id:me,body:"",...payload});if(error)throw error;await loadMessages();}
  el("nxGroupFilter").oninput=()=>loadGroups().catch(safeError);
  el("nxGroupExtrasToggle").onclick=()=>{el("nxGroupExtras").hidden=!el("nxGroupExtras").hidden;};
@@ -270,17 +274,32 @@ document.addEventListener("DOMContentLoaded", () => {
  const {data,error}=await sb().from("nexora_group_members").select("user_id,joined_at").eq("group_id",g.id).order("joined_at");
  if(error)throw error;
  const members=data||[],search=el("nxGroupMemberSearch").value.toLocaleLowerCase("az");
+ const {data:admins,error:adminError}=await sb().from("nexora_group_admins").select("user_id").eq("group_id",g.id);
+ if(adminError)throw adminError;
+ const adminsSet=new Set((admins||[]).map(x=>x.user_id));
+ const isAdmin=owner||adminsSet.has(me);
+ el("nxChangeGroupLogo").hidden=!isAdmin;
+ el("nxGroupAboutName").textContent=g.name;
+ el("nxGroupAboutLogo").replaceChildren(logoAvatar(g));
  const list=el("nxGroupInfoMembers");list.replaceChildren();
- el("nxGroupInfoSummary").textContent=g.name+" · "+members.length+" iştirakçı";
+ el("nxGroupInfoSummary").textContent=members.length+" iştirakçı · "+(owner?"Sən qrupun yaradıcısısan":isAdmin?"Sən qrup adminisən":"NEXORA qrupu");
  el("nxGroupAddMember").hidden=!owner;
  for(const m of members){
   const profile=people.find(p=>p.id===m.user_id);
   const name=profile?.name||profile?.username||"İstifadəçi";
   if(!name.toLocaleLowerCase("az").includes(search)&&!(profile?.username||"").toLocaleLowerCase("az").includes(search))continue;
   const row=document.createElement("div");row.className="nx-group-member-row";
-  const label=document.createElement("span");label.textContent=name+(m.user_id===g.owner_id?" · Yaradıcı":"");
+  const label=document.createElement("span");label.textContent=name+(m.user_id===g.owner_id?" · Yaradıcı":adminsSet.has(m.user_id)?" · Admin":"");
   row.append(label);
   if(owner&&m.user_id!==g.owner_id){
+   const adminButton=document.createElement("button");adminButton.type="button";adminButton.className="nx-group-admin-role";
+   const alreadyAdmin=adminsSet.has(m.user_id);
+   adminButton.textContent=alreadyAdmin?"Adminliyi sil":"Admin et";
+   adminButton.onclick=async()=>{adminButton.disabled=true;try{
+    const {error}=await sb().rpc("nx_group_set_admin",{p_group:g.id,p_user:m.user_id,p_enabled:!alreadyAdmin});
+    if(error)throw error;await renderGroupInfo();
+   }catch(err){safeError(err);}finally{adminButton.disabled=false;}};
+   row.append(adminButton);
    const remove=document.createElement("button");remove.type="button";remove.textContent="Çıxart";
    remove.onclick=async()=>{if(!await groupConfirm("İştirakçını çıxart",name+" qrupdan çıxarılsın?","Çıxart"))return;remove.disabled=true;try{const {error}=await sb().rpc("nx_group_manage_member",{p_group:g.id,p_user:m.user_id,p_action:"remove"});if(error)throw error;await renderGroupInfo();}catch(e){void nexoraAlert(e.message);}finally{remove.disabled=false;}};
    row.append(remove);
@@ -288,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
   list.append(row);
  }
  }
- el("nxGroupInfo").onclick=async()=>{try{el("nxGroupMemberSearch").value="";await renderGroupInfo();el("nxGroupInfoDialog").showModal();}catch(e){safeError(e);}};
+ el("nxGroupInfo").onclick=async()=>{try{el("nxLeaveGroup").hidden=false;el("nxGroupMemberSearch").value="";await renderGroupInfo();el("nxGroupInfoDialog").showModal();}catch(e){safeError(e);}};
  el("nxGroupInfoClose").onclick=()=>el("nxGroupInfoDialog").close();
  el("nxGroupMemberSearch").oninput=()=>renderGroupInfo().catch(safeError);
  el("nxGroupAddMember").onclick=async()=>{
@@ -314,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!await groupConfirm("Qrupdan çıx",message,"Qrupdan çıx"))return;
   try{
    const {error}=await sb().rpc("nx_leave_group",{p_group:active.id});if(error)throw error;
-   active=null;groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxLeaveGroup").hidden=true;el("nxGroupInfo").hidden=true;
+   active=null;el("nxGroupInfoDialog").close();groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxGroupInfo").hidden=true;
    el("nxChangeGroupLogo").hidden=true;el("nxGroupMessages").replaceChildren();await loadGroups();
   }catch(err){safeError(err);}
  };

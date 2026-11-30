@@ -1,0 +1,118 @@
+/* NEXORA group About: one self-contained full-screen page. */
+#nxGroupsRoot .nx-groups-conversation #nxGroupInfo.nx-group-about-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ width:auto;min-height:44px;padding:9px 14px;
+ border:1px solid #995af470;border-radius:14px;
+ color:var(--ink,#f5efff);background:linear-gradient(135deg,#712ac51f,#8b40ff1a);
+ font:700 13px/1.1 system-ui,sans-serif;cursor:pointer;
+ transition:border-color .18s,background .18s,transform .18s;
+}
+#nxGroupsRoot #nxGroupInfo[hidden]{display:none!important}
+#nxGroupsRoot #nxGroupInfo svg{width:20px;height:20px;stroke:#b27aff;flex:none}
+#nxGroupsRoot #nxGroupInfo:hover{border-color:#ad75ff;background:#7642ae30}
+#nxGroupInfoDialog{
+ position:fixed!important;inset:0!important;margin:0!important;padding:0!important;
+ width:100vw!important;max-width:none!important;height:100vh!important;
+ height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;
+ background:var(--bg,#0a0a13)!important;color:var(--ink,#fff)!important;
+ overflow:hidden!important;box-shadow:none!important;
+}
+#nxGroupInfoDialog[open]{display:block!important}
+#nxGroupInfoDialog::backdrop{background:#020208e3;backdrop-filter:blur(3px)}
+#nxGroupInfoDialog .nx-group-about-page{
+ display:flex;flex-direction:column;height:100%;min-height:0;width:100%;
+ margin:0 auto;max-width:1200px;background:var(--bg,#0a0a13);
+ box-sizing:border-box;
+}
+#nxGroupInfoDialog .nx-group-info-head{
+ position:relative;display:flex;gap:12px;align-items:center;min-height:70px;
+ flex:0 0 auto;margin:0!important;padding:13px clamp(16px,3vw,30px)!important;
+ border-bottom:1px solid var(--line,#3b3448);
+}
+#nxGroupInfoDialog .nx-group-info-head strong{font-size:18px;color:var(--ink,#fff)}
+#nxGroupInfoDialog .nx-group-info-head>span{
+ margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.15em;color:#b779ff;
+}
+#nxGroupInfoDialog #nxGroupInfoClose{
+ width:42px;height:42px;min-width:42px;border-radius:14px!important;
+ border:1px solid var(--line,#463850)!important;display:grid;place-items:center;
+ background:var(--surface,#16151f)!important;color:var(--ink,#fff)!important;
+ font-size:25px;line-height:1;cursor:pointer;
+}
+#nxGroupInfoDialog .nx-group-about-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(15px,3vw,30px);min-height:0}
+#nxGroupInfoDialog .nx-group-about-hero{
+ display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
+ padding:clamp(22px,4vw,46px) 20px;border-radius:24px;
+ background:radial-gradient(ellipse at 50% 0%,#7c35db43,transparent 68%),var(--surface,#15131f);
+ border:1px solid var(--line,#3a3046);
+}
+#nxGroupInfoDialog #nxGroupAboutLogo{
+ display:grid;place-items:center;width:104px;height:104px;border:3px solid #b06bff;
+ border-radius:32px;background:linear-gradient(150deg,#3e236f,#241433);
+ overflow:hidden;box-shadow:0 14px 40px #8a35dd45;
+}
+#nxGroupInfoDialog #nxGroupAboutLogo .nx-group-avatar{
+ display:grid;place-items:center;width:100%;height:100%;border-radius:0;
+ font-size:44px;background:transparent;color:white;
+}
+#nxGroupInfoDialog #nxGroupAboutLogo img{width:100%;height:100%;object-fit:cover}
+#nxGroupInfoDialog #nxGroupAboutName{margin:4px 0 0;font-size:clamp(24px,3vw,34px);color:var(--ink,#fff);overflow-wrap:anywhere}
+#nxGroupInfoDialog #nxGroupInfoSummary{margin:0!important;font-size:13px;color:var(--muted,#bcb1cf)}
+#nxGroupInfoDialog #nxChangeGroupLogo.nx-group-about-edit{
+ display:inline-flex!important;align-items:center;gap:9px;justify-content:center;
+ min-height:43px;padding:10px 18px;margin-top:10px;border:1px solid #a067ff!important;
+ border-radius:13px;background:linear-gradient(110deg,#7131c7,#5424a8)!important;
+ color:#fff!important;font:750 13px/1.2 system-ui,sans-serif;cursor:pointer;
+}
+#nxGroupInfoDialog #nxChangeGroupLogo[hidden]{display:none!important}
+#nxGroupInfoDialog #nxChangeGroupLogo svg{width:18px;height:18px}
+#nxGroupInfoDialog .nx-group-about-section{
+ margin-top:20px;padding:20px;border-radius:21px;background:var(--surface,#15131f);border:1px solid var(--line,#3a3046)
+}
+#nxGroupInfoDialog .nx-group-about-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#nxGroupInfoDialog .nx-group-about-section-title h3{margin:0;font-size:17px;color:var(--ink,#fff)}
+#nxGroupInfoDialog #nxGroupAddMember{color:#c89dff!important;border-color:#9455df68!important;background:#7d36db17!important}
+#nxGroupInfoDialog #nxGroupAddMember[hidden]{display:none!important}
+#nxGroupInfoDialog .nx-group-about-search{
+ display:flex;align-items:center;gap:9px;min-height:46px;
+ padding:0 15px;margin-bottom:12px;border:1px solid var(--line,#453b54);
+ border-radius:13px;background:var(--bg,#0e0d15);color:#a98ccf;
+}
+#nxGroupInfoDialog .nx-group-about-search span{font-size:22px;line-height:1}
+#nxGroupInfoDialog .nx-group-about-search input{
+ width:100%;min-width:0;height:44px;border:0!important;outline:none;background:transparent!important;
+ color:var(--ink,#fff)!important;font-size:15px;
+}
+#nxGroupInfoDialog #nxGroupInfoMembers{max-height:none!important;overflow:visible!important}
+#nxGroupInfoDialog .nx-group-member-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:55px;border-bottom:1px solid var(--line,#393043);padding:10px 0}
+#nxGroupInfoDialog .nx-group-member-row>span{flex:1;min-width:140px;font-weight:650;overflow-wrap:anywhere}
+#nxGroupInfoDialog .nx-group-admin-role{border-color:#9864ec!important;color:#cfa7ff!important;background:#7434cf17!important}
+#nxGroupInfoDialog .nx-group-about-footer{
+ display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+ padding:14px clamp(16px,3vw,30px) max(16px,env(safe-area-inset-bottom));
+ border-top:1px solid var(--line,#3a3046);background:var(--surface,#11101a);
+}
+#nxGroupInfoDialog #nxLeaveGroup{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ width:min(100%,500px);min-height:52px;padding:12px 20px;
+ border-radius:15px;border:1px solid #ff667180!important;
+ background:linear-gradient(135deg,#5f263b,#3a1d2c)!important;
+ color:#ffd7df!important;font:750 15px/1.2 system-ui,sans-serif!important;
+ cursor:pointer;
+}
+#nxGroupInfoDialog #nxLeaveGroup svg{width:21px;height:21px}
+@media(max-width:600px){
+ #nxGroupInfoDialog .nx-group-info-head{min-height:59px}
+ #nxGroupInfoDialog .nx-group-about-section{padding:14px}
+ #nxGroupInfoDialog #nxGroupAboutLogo{height:88px;width:88px;border-radius:27px}
+ #nxGroupsRoot .nx-groups-conversation #nxGroupInfo{padding:8px 10px;font-size:12px}
+}
+
+/* Higher specificity than legacy dialog mobile selectors. */
+#nxGroupInfoDialog[open]{
+ inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;
+}
+#nxGroupInfoDialog[open] .nx-group-about-page{min-height:0!important;height:100%!important}
