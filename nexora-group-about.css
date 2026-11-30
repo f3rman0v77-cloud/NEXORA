@@ -107,3 +107,12 @@
  #nxGroupInfoDialog #nxGroupAboutLogo{height:88px;width:88px;border-radius:27px}
  #nxGroupsRoot .nx-groups-conversation #nxGroupInfo{padding:8px 10px;font-size:12px}
 }
+
+/* Higher specificity than legacy dialog mobile selectors. */
+#nxGroupInfoDialog[open]{
+ inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;
+}
+#nxGroupInfoDialog[open] .nx-group-about-page{min-height:0!important;height:100%!important}
