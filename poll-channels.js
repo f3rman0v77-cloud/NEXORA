@@ -73,6 +73,16 @@ document.addEventListener("DOMContentLoaded",()=>{
  const b=e.target.closest("button");if(!b)return;
  try{
  if(b.hasAttribute("data-select")){selected=b.dataset.select;view="detail";render();root.scrollIntoView({block:"start"});return;}
+ if(b.hasAttribute("data-about")){view="about";await loadAboutUsers();render();root.scrollIntoView({block:"start"});return;}
+ if(b.hasAttribute("data-about-back")){view="detail";render();return;}
+ if(b.hasAttribute("data-admin-toggle")){
+  const c=channels.find(x=>x.id===selected);if(!c||c.owner_id!==userId)return;
+  b.disabled=true;try{await rpc("nx_channel_set_admin",{p_channel:selected,p_user:b.dataset.adminToggle,p_enabled:b.dataset.enabled==="true"});await load();await loadAboutUsers();render();notice("İdarəçi icazəsi yeniləndi.");}finally{b.disabled=false;}return;
+ }
+ if(b.hasAttribute("data-about-edit")){
+  const c=channels.find(x=>x.id===selected);if(!c||c.owner_id!==userId)return;
+  dialog("Kanal məlumatları",'<label>Kanal adı<input name="name" minlength="3" maxlength="70" required value="'+esc(c.name)+'"></label><label>Təsvir<textarea name="description" maxlength="500">'+esc(c.description||"")+'</textarea></label>',async form=>{await rpc("nx_channel_update_info",{p_channel:selected,p_name:form.get("name"),p_description:form.get("description")});await load();await loadAboutUsers();render();});return;
+ }
  if(b.hasAttribute("data-back")){selected=null;view="list";render();return;}
  if(b.hasAttribute("data-create")){selected=null;view="create";render();return;}
  if(b.hasAttribute("data-follow")){await rpc("nx_channel_follow",{p_channel:b.dataset.follow,p_follow:!channels.find(c=>c.id===b.dataset.follow)?.following});await load();return;}
@@ -86,7 +96,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  await rpc("nx_channel_create_poll",{p_channel:selected,p_question:f.get("question"),p_options:answers,p_hours:hours});notice("Anket paylaşıldı.");
  });return;
  }
- if(b.hasAttribute("data-logo")){
+ if(b.hasAttribute("data-logo")){const current=channels.find(c=>c.id===selected);if(!current||!(current.owner_id===userId||current.editor_id===userId||(current.adminIds||[]).includes(userId))){notice("Loqonu yalnız kanal idarəçisi dəyişə bilər.");return;}
  const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";input.onchange=async()=>{const file=input.files?.[0];if(!file)return;if(file.size>2*1024*1024)return notice("Loqo ən çox 2 MB ola bilər.");if(!["image/png","image/jpeg","image/webp"].includes(file.type))return notice("PNG, JPG və ya WEBP seç.");try{await validateLogoFile(file);const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[file.type];const path=selected+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await sb().storage.from("nx-channel-logos").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw new Error("Kanal loqosu Storage yükləməsi: "+uploadError.message);try{await rpc("nx_channel_set_logo",{p_channel:selected,p_path:path});}catch(e){throw new Error("Kanal loqosu bazaya yazılarkən: "+e.message);}notice("Kanal loqosu yeniləndi.");await load();}catch(err){notice(err.message);}};input.click();return;
  }
  if(b.hasAttribute("data-vote")){await rpc("nx_channel_vote",{p_poll:b.dataset.vote,p_option:b.dataset.option});await load();return;}
@@ -95,6 +105,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(b.hasAttribute("data-share")){const p=polls.find(x=>x.id===b.dataset.share);if(!p)return;const url=location.origin+location.pathname+"#predictions";if(navigator.share){await navigator.share({title:p.question,url});}else{await navigator.clipboard.writeText(url);notice("Anket bölməsinin linki kopyalandı.");}return;}
  }catch(err){if(err?.name!=="AbortError")notice(err.message);}
  });
+ root.addEventListener("input",e=>{if(e.target.id!=="nxChannelAboutSearch")return;const term=e.target.value.toLocaleLowerCase("az");root.querySelectorAll("#nxChannelAboutMembers .nx-channel-about-person").forEach(row=>{row.hidden=!(row.dataset.name||"").toLocaleLowerCase("az").includes(term);});});
  root.addEventListener("change",e=>{if(e.target.id!=="nxNewChannelLogo")return;const file=e.target.files?.[0],preview=root.querySelector("#nxNewChannelLogoPreview");if(!preview)return;if(preview.dataset.url){URL.revokeObjectURL(preview.dataset.url);delete preview.dataset.url;}preview.replaceChildren();if(!file){preview.textContent="📢";return;}if(file.size>2*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){notice("Loqo PNG, JPG və ya WEBP olmalı və 2 MB-dan böyük olmamalıdır.");e.target.value="";preview.textContent="📢";return;}const url=URL.createObjectURL(file);preview.dataset.url=url;const img=document.createElement("img");img.src=url;img.alt="Seçilmiş kanal loqosu";preview.append(img);});
  root.addEventListener("submit",async e=>{const create=e.target.closest("#nxChannelCreateForm");if(create){e.preventDefault();const btn=create.querySelector("[type=submit]");btn.disabled=true;try{if(!await window.nexoraConfirm("Kanal yaratmaq üçün 100 NX tutulacaq (admin hesabı pulsuzdur).",{title:"Kanal yarat",danger:false})){btn.disabled=false;return;}const f=new FormData(create);selected=await rpc("nx_channel_create",{p_name:f.get("name"),p_description:f.get("description")});const createdId=selected;const logoFile=f.get("logo");let logoError=null;if(logoFile instanceof File && logoFile.size){try{await validateLogoFile(logoFile);const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[logoFile.type];const path=createdId+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await sb().storage.from("nx-channel-logos").upload(path,logoFile,{contentType:logoFile.type,upsert:false});if(uploadError)throw new Error("Kanal loqosu Storage yükləməsi: "+uploadError.message);try{await rpc("nx_channel_set_logo",{p_channel:createdId,p_path:path});}catch(e){throw new Error("Kanal loqosu bazaya yazılarkən: "+e.message);}}catch(err){logoError=err;}}view="detail";await load();notice(logoError?"Kanal yaradıldı, amma loqo yüklənmədi: "+logoError.message:"Kanal loqo ilə birlikdə yaradıldı.");}catch(err){notice(err.message);btn.disabled=false;}return;}const form=e.target.closest("[data-comment-form]");if(!form)return;e.preventDefault();const inp=form.querySelector("input"),text=inp.value.trim();if(!text)return;const btn=form.querySelector("button");btn.disabled=true;try{await rpc("nx_channel_comment",{p_poll:form.dataset.commentForm,p_body:text});inp.value="";await load();}catch(err){notice(err.message);}finally{btn.disabled=false;}});
 });
