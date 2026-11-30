@@ -18,3 +18,8 @@
 .nx-profile-video-heart{position:absolute;z-index:4;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);font-size:100px;color:#ff67ae;text-shadow:0 5px 28px #000c;opacity:0}
 .nx-profile-video-heart.show{animation:nxProfileHeart 650ms ease forwards}
 @keyframes nxProfileHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+
+/* Lightweight heart feedback on regular feed posts and global Reels. */
+.post-card{position:relative}
+.nx-post-double-heart,.nx-reel-tap-heart{position:absolute;left:50%;top:50%;z-index:12;transform:translate(-50%,-50%);pointer-events:none;color:#ff67ad;font-size:96px;line-height:1;text-shadow:0 4px 30px #0009;animation:nxDoubleHeart 680ms ease forwards}
+@keyframes nxDoubleHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.16)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
