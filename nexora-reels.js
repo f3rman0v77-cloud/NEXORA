@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const user=async()=>{const {data,error}=await sb().auth.getUser();if(error)throw error;if(!data.user)throw Error('Reels üçün hesaba daxil ol.');me=data.user.id;};
  const refresh=async()=>{
   if(loading)return;
-  loading=true;const previous=feed.querySelector('.nx-reel:has(video:playing)')?.dataset.reel||null;
+  loading=true;const previous=[...feed.querySelectorAll('.nx-reel video')].find(v=>!v.paused)?.closest('.nx-reel')?.dataset.reel||null;
   try{
    await user();
    const {data,error}=await sb().from('nexora_reels').select('id,user_id,caption,media_path,created_at').order('created_at',{ascending:false}).limit(50);
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(chosen)chosen.scrollIntoView({block:'nearest'});
   else feed.scrollTop=0;
  }
- feed.addEventListener('timeupdate',()=>{});
+ feed.addEventListener('timeupdate',e=>{const video=e.target;if(!(video instanceof HTMLVideoElement)||!video.duration)return;const bar=video.closest('.nx-reel')?.querySelector('.nx-reel-progress span');if(bar)bar.style.width=(100*video.currentTime/video.duration)+'%';},true);
  feed.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b){const video=e.target.closest('video');if(video){if(video.paused){pauseOthers(video);video.muted=false;video.play().catch(()=>{});}else video.pause();}return;}
   try{
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   finally{uploading=false;btn.disabled=false;}
  };
  $('nxReelsSettings').onclick=()=>{document.querySelector('[data-page="profile"]')?.click();setTimeout(()=>$('openSettings')?.click(),70);};
- document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();});
+ document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();const menuPages=new Set(['predictions','users','profile','notifications']);document.querySelector('.main-nav .nx-mobile-menu-nav')?.classList.toggle('active',menuPages.has(e.detail?.page)||e.detail?.page==='nxMenu');});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVideos();else resumeVisible();});
  window.addEventListener('offline',stopVideos);
  window.addEventListener('online',()=>{if(current()&&!reels.length)refresh();});
