@@ -182,8 +182,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   }catch(err){st.textContent=err.message||'Yükləmə alınmadı.';if(path){await sb().storage.from('nexora-reels').remove([path]).catch(()=>{});}}
   finally{uploading=false;btn.disabled=false;}
  };
- $('nxReelsSettings').onclick=()=>{document.querySelector('[data-page="profile"]')?.click();setTimeout(()=>$('openSettings')?.click(),70);};
- document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();const menuPages=new Set(['predictions','users','profile','notifications']);setTimeout(()=>document.querySelector('.main-nav .nx-mobile-menu-nav')?.classList.toggle('active',menuPages.has(e.detail?.page)||e.detail?.page==='nxMenu'),0);});
+
+ document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();const menuPages=new Set(['predictions','users','profile']);setTimeout(()=>document.querySelector('.main-nav .nx-mobile-menu-nav')?.classList.toggle('active',menuPages.has(e.detail?.page)||e.detail?.page==='nxMenu'),0);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVideos();else resumeVisible();});
  window.addEventListener('offline',stopVideos);
  window.addEventListener('online',()=>{if(current()&&!reels.length)refresh();});
