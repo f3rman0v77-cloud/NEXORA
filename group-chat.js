@@ -307,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
   list.append(row);
  }
  }
- el("nxGroupInfo").onclick=async()=>{try{el("nxGroupMemberSearch").value="";await renderGroupInfo();el("nxGroupInfoDialog").showModal();}catch(e){safeError(e);}};
+ el("nxGroupInfo").onclick=async()=>{try{el("nxLeaveGroup").hidden=false;el("nxGroupMemberSearch").value="";await renderGroupInfo();el("nxGroupInfoDialog").showModal();}catch(e){safeError(e);}};
  el("nxGroupInfoClose").onclick=()=>el("nxGroupInfoDialog").close();
  el("nxGroupMemberSearch").oninput=()=>renderGroupInfo().catch(safeError);
  el("nxGroupAddMember").onclick=async()=>{
@@ -333,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!await groupConfirm("Qrupdan çıx",message,"Qrupdan çıx"))return;
   try{
    const {error}=await sb().rpc("nx_leave_group",{p_group:active.id});if(error)throw error;
-   active=null;groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxLeaveGroup").hidden=true;el("nxGroupInfo").hidden=true;
+   active=null;el("nxGroupInfoDialog").close();groupLayout?.classList.remove("in-group");el("nxGroupTitle").textContent="Qrup seç";el("nxGroupInfo").hidden=true;
    el("nxChangeGroupLogo").hidden=true;el("nxGroupMessages").replaceChildren();await loadGroups();
   }catch(err){safeError(err);}
  };
