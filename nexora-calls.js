@@ -87,7 +87,30 @@ modal.addEventListener('cancel',e=>e.preventDefault());
 const show=()=>{if(!modal.open)modal.showModal()};
 async function auth(){const {data,error}=await sb().auth.getUser();if(error||!data?.user)throw Error('Zəng üçün hesabına daxil ol.');self=data.user.id;return self;}
 async function send(to,payload){const {error}=await sb().from('nexora_call_signals').insert({call_id:call.id,sender_id:self,recipient_id:to,payload});if(error)throw error;}
-function video(id,media,muted){let v=document.getElementById('nxCallVideo-'+id);if(!v){v=document.createElement(!muted&&call?.mode==='audio'?'audio':'video');v.id='nxCallVideo-'+id;v.autoplay=true;v.playsInline=true;v.muted=!!muted;v.className=muted?'nx-local-video':'nx-remote-video';$('nxCallVideos').append(v);}v.srcObject=media;v.play().catch(err=>{console.warn('Audio/video playback requires user interaction:',err);if(!muted)say('Səsi eşitmək üçün zəng ekranına toxun.');});}
+function resumeRemoteMedia(){
+ for(const v of $('nxCallVideos').querySelectorAll('.nx-remote-video')){
+  v.muted=false;v.volume=1;
+  v.play().catch(err=>{
+   console.warn('Remote media playback:',err);
+   if(err.name==='NotAllowedError')deviceMessage('Səsi və görüntünü aktivləşdirmək üçün zəng ekranına toxun.');
+  });
+ }
+}
+function video(id,media,muted){
+ let v=document.getElementById('nxCallVideo-'+id);
+ if(!v){
+  v=document.createElement(!muted&&call?.mode==='audio'?'audio':'video');
+  v.id='nxCallVideo-'+id;v.autoplay=true;v.playsInline=true;v.muted=!!muted;
+  v.className=muted?'nx-local-video':'nx-remote-video';
+  $('nxCallVideos').append(v);
+ }
+ if(v.srcObject!==media)v.srcObject=media;
+ if(!muted){v.muted=false;v.volume=1;v.onloadedmetadata=resumeRemoteMedia;}
+ v.play().catch(err=>{
+  console.warn('Media playback:',err);
+  if(!muted)deviceMessage('Qarşı tərəfin səsini eşitmək üçün zəng ekranına toxun.');
+ });
+}
 async function media(){
  if(stream)return stream;
  stream=await acquireMedia(call.mode);
@@ -97,10 +120,33 @@ async function media(){
  $('nxCallCamera').disabled=!stream.getVideoTracks().length;
  return stream;
 }
-async function peer(id,initiator){if(peers.has(id))return peers.get(id);const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});peers.set(id,pc);const local=await media();
+async function checkMediaFlow(pc){
+ await new Promise(resolve=>setTimeout(resolve,5500));
+ if(!call||pc.connectionState!=='connected')return;
+ const stats=await pc.getStats();
+ let incomingAudio=0,incomingVideo=0,outgoingAudio=0;
+ stats.forEach(s=>{
+  if(s.type==='inbound-rtp'&&!s.isRemote){if(s.kind==='audio'||s.mediaType==='audio')incomingAudio+=s.bytesReceived||0;if(s.kind==='video'||s.mediaType==='video')incomingVideo+=s.bytesReceived||0;}
+  if(s.type==='outbound-rtp'&&!s.isRemote&&(s.kind==='audio'||s.mediaType==='audio'))outgoingAudio+=s.bytesSent||0;
+ });
+ if(!stream?.getAudioTracks().some(t=>t.enabled&&t.readyState==='live'))deviceMessage('Mikrofon aktiv deyil. Telefonun mikrofon icazəsini yoxla.');
+ else if(!outgoingAudio)deviceMessage('Mikrofon səsi ötürülmür. Zəng icazəsini və şəbəkəni yoxla.');
+ else if(!incomingAudio)deviceMessage('Bağlantı qurulub, amma qarşı tərəfdən səs gəlmir. Qarşı tərəfin mikrofonunu yoxlayın.');
+ else if(call.mode==='video'&&!incomingVideo)deviceMessage('Səs bağlantısı mövcuddur, amma qarşı tərəfin videosu gəlmir. Kamera icazəsini yoxlayın.');
+}
+async function peer(id,initiator){if(peers.has(id))return peers.get(id);const defaultIce=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+ const providedIce=Array.isArray(window.NEXORA_ICE_SERVERS)?window.NEXORA_ICE_SERVERS.filter(s=>s&&typeof s.urls==='string'||s&&Array.isArray(s.urls)):[];
+ const pc=new RTCPeerConnection({iceServers:[...defaultIce,...providedIce]});peers.set(id,pc);const local=await media();
  local.getTracks().forEach(t=>pc.addTrack(t,local));
  if(!local.getAudioTracks().length)pc.addTransceiver('audio',{direction:'recvonly'});
- if(call.mode==='video'&&!local.getVideoTracks().length)pc.addTransceiver('video',{direction:'recvonly'});pc.ontrack=e=>{if(e.streams[0])video(id,e.streams[0],false);else{let remote=pc._nxRemoteStream;if(!remote){remote=new MediaStream();pc._nxRemoteStream=remote;}remote.addTrack(e.track);video(id,remote,false);}};pc.onicecandidate=e=>{if(e.candidate)send(id,{type:'ice',candidate:e.candidate.toJSON()}).catch(console.error)};pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected')connected();if(pc.connectionState==='failed')say('Bağlantı alınmadı. Mobil şəbəkələrdə TURN serveri tələb oluna bilər.');if(pc.connectionState==='disconnected'&&connectedAt)say('Bağlantı bərpa olunur…')};if(initiator){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await send(id,{type:'offer',sdp:pc.localDescription.toJSON()})}return pc;}
+ if(call.mode==='video'&&!local.getVideoTracks().length)pc.addTransceiver('video',{direction:'recvonly'});pc.ontrack=e=>{
+  let remote=pc._nxRemoteStream;
+  if(!remote){remote=new MediaStream();pc._nxRemoteStream=remote;}
+  if(!remote.getTracks().some(t=>t.id===e.track.id))remote.addTrack(e.track);
+  video(id,remote,false);
+  e.track.addEventListener('unmute',resumeRemoteMedia);
+  e.track.addEventListener('ended',()=>{if(call)say('Qarşı tərəfin '+(e.track.kind==='audio'?'mikrofon':'kamera')+' axını dayandı.');});
+ };pc.onicecandidate=e=>{if(e.candidate)send(id,{type:'ice',candidate:e.candidate.toJSON()}).catch(console.error)};pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){connected();resumeRemoteMedia();checkMediaFlow(pc).catch(console.warn);}if(pc.connectionState==='failed')say('Bağlantı alınmadı. Mobil şəbəkələrdə TURN serveri tələb oluna bilər.');if(pc.connectionState==='disconnected'&&connectedAt)say('Bağlantı bərpa olunur…')};if(initiator){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await send(id,{type:'offer',sdp:pc.localDescription.toJSON()})}return pc;}
 async function signal(row){if(!call||row.call_id!==call.id||row.sender_id===self||seen.has(row.id))return;const id=row.sender_id,p=row.payload||{};if(p.type==='offer'){const pc=await peer(id,false);await pc.setRemoteDescription(p.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await send(id,{type:'answer',sdp:pc.localDescription.toJSON()});}else if(p.type==='answer'){const pc=peers.get(id);if(pc)await pc.setRemoteDescription(p.sdp);}else if(p.type==='ice'){const pc=peers.get(id);if(pc?.remoteDescription)await pc.addIceCandidate(p.candidate);else{const a=pending.get(id)||[];a.push(p.candidate);pending.set(id,a);}}const pc=peers.get(id);if(pc?.remoteDescription&&pending.has(id)){for(const c of pending.get(id))await pc.addIceCandidate(c).catch(console.warn);pending.delete(id);}seen.add(row.id);}
 async function syncSignals(){
   if(!call||signalPolling)return;
@@ -163,6 +209,6 @@ document.addEventListener('nexora:group-call-buttons-ready',()=>{
 function wire(){
  for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){
   setupCallLauncher(id,mode,group);
- }$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',()=>{for(const v of $('nxCallVideos').querySelectorAll('audio,video'))v.play().catch(()=>{});});$('nxCallMute').onclick=()=>{if(!stream)return;const tracks=stream.getAudioTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};$('nxCallCamera').onclick=()=>{if(!stream)return;const tracks=stream.getVideoTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};updateCallControlUI();init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
+ }$('nxCallAccept').onclick=()=>{resumeRemoteMedia();accept();};$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',resumeRemoteMedia);$('nxCallMute').onclick=()=>{if(!stream)return;const tracks=stream.getAudioTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};$('nxCallCamera').onclick=()=>{if(!stream)return;const tracks=stream.getVideoTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};updateCallControlUI();init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire,{once:true});else wire();
 })();
