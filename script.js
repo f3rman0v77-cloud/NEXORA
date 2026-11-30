@@ -4351,11 +4351,46 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
                 nxProfilePanel.append(warning);
                 return;
             }
-            await loadPosts();
+            const rawPosts=postResult.data||[];
+            const postIds=rawPosts.map(p=>p.id);
+            let postLikes=[],postComments=[];
+            if(postIds.length){
+                const [likesResponse,commentsResponse]=await Promise.all([
+                    sb.from("nexora_post_likes").select("post_id,user_id").in("post_id",postIds),
+                    sb.from("nexora_post_comments").select("id,post_id,user_id,body,parent_comment_id,created_at").in("post_id",postIds).order("created_at",{ascending:true})
+                ]);
+                if(likesResponse.error)throw likesResponse.error;
+                if(commentsResponse.error)throw commentsResponse.error;
+                postLikes=likesResponse.data||[];
+                postComments=commentsResponse.data||[];
+            }
+            const commentAuthors=[...new Set(postComments.map(c=>c.user_id))];
+            const commentProfiles=new Map();
+            if(commentAuthors.length){
+                const people=await sb.from("nexora_profiles").select("id,username,name").in("id",commentAuthors);
+                if(people.error)throw people.error;
+                (people.data||[]).forEach(p=>commentProfiles.set(p.id,p));
+            }
             if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
-            const fetchedIds=new Set((postResult.data||[]).map(p=>String(p.id)));
-            const posts=getPosts().filter(post=>post.userId===profile.id&&fetchedIds.has(String(post.id)))
-                .sort((a,b)=>b.created-a.created);
+            const posts=rawPosts.map(post=>{
+                const likes=postLikes.filter(like=>like.post_id===post.id);
+                return {
+                    id:post.id,userId:post.user_id,isOwn:post.user_id===user.id,
+                    isFollowing:Boolean(existingFollow),followPending:pendingRequest,
+                    name:profile.name||profile.username,username:profile.username,
+                    avatar:profile.avatar_url||"",text:post.body||"",
+                    media:post.media_url||"",likes:likes.length,
+                    likedBy:[],isLikedByMe:likes.some(like=>like.user_id===user.id),
+                    comments:postComments.filter(comment=>comment.post_id===post.id).map(comment=>{
+                        const author=commentProfiles.get(comment.user_id)||{};
+                        return {id:comment.id,parentId:comment.parent_comment_id,userId:comment.user_id,
+                            username:author.username||"",name:author.name||author.username||"İstifadəçi",
+                            text:comment.body,created:new Date(comment.created_at).getTime(),
+                            likes:0,likedByMe:false};
+                    }),
+                    created:new Date(post.created_at).getTime()
+                };
+            });
             panels.posts.replaceChildren();
             if(posts.length)posts.forEach(post=>panels.posts.append(buildPost(post)));
             else panels.posts.innerHTML='<div class="empty-state">Hələ paylaşım yoxdur.</div>';
