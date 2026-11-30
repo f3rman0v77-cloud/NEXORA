@@ -4341,9 +4341,16 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
             if(postResult.error)throw postResult.error;
             if(videoResult.error)throw videoResult.error;
             if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
-            // Recheck the relationship so removed followers cannot see stale profile contents.
-            const allowed=await sb.rpc("nexora_can_view_profile",{target_user:profile.id});
-            if(allowed.error||allowed.data!==true){
+            // Public profiles are visible to all signed-in visitors. For private
+            // profiles recheck an accepted follow in the database, never a pending request.
+            let canViewContent = !profile.is_private || profile.id === user.id;
+            if (!canViewContent) {
+                const followCheck = await sb.from("nexora_follows")
+                    .select("id").eq("follower_id",user.id)
+                    .eq("following_id",profile.id).maybeSingle();
+                canViewContent = !followCheck.error && Boolean(followCheck.data);
+            }
+            if(!canViewContent){
                 tabShell.remove();
                 const warning=document.createElement("div");
                 warning.className="private-profile-notice";
