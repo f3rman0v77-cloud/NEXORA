@@ -113,6 +113,27 @@ async function accept(){try{stopRing();$('nxCallMute').hidden=false;$('nxCallCam
 async function init(){try{await auth();if(incomingChannel)await sb().removeChannel(incomingChannel);incomingChannel=sb().channel('nx-incoming-'+self).on('postgres_changes',{event:'INSERT',schema:'public',table:'nexora_calls'},e=>incoming(e.new)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'nexora_calls'},e=>{if(call?.id===e.new.id&&e.new.status==='ended')end(false).catch(console.error);}).subscribe();const {data}=await sb().from('nexora_calls').select('*').eq('status','ringing').order('created_at',{ascending:false}).limit(10);for(const item of data||[])if(item.caller_id!==self){incoming(item);break;}const requested=location.hash.match(/call=([0-9a-f-]{36})/i)?.[1];if(requested&&!call){const {data:requestedCall}=await sb().from('nexora_calls').select('*').eq('id',requested).single();if(requestedCall){await incoming(requestedCall);if(call?.id===requested&&/call-action=decline/.test(location.hash))await end();}}}catch(e){console.warn('Calls not configured:',e.message)}}
 window.addEventListener('hashchange',async()=>{if(call||!self)return;const id=location.hash.match(/call=([0-9a-f-]{36})/i)?.[1];if(!id)return;const {data}=await sb().from('nexora_calls').select('*').eq('id',id).single();if(data){await incoming(data);if(call?.id===id&&/call-action=decline/.test(location.hash))await end();}});
 document.addEventListener('nexora:direct-selected',e=>{directTarget={id:e.detail.userId,name:e.detail.name};});document.addEventListener('nexora:group-selected',e=>{groupTarget={id:e.detail.groupId,name:e.detail.name};});
-function wire(){for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){const b=$(id);if(!b)continue;b.disabled=false;b.classList.add('nx-call-header-action');b.classList.toggle('nx-call-header-video',mode==='video');b.setAttribute('aria-label',(group?'Qrup ':'')+(mode==='video'?'görüntülü zəngi':'səsli zəng'));const icon=document.createElement('span');icon.className='nx-call-header-icon';icon.innerHTML=mode==='video'?nxIcons.video:nxIcon('<path d="M22 16.9v2a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h2a2 2 0 0 1 2 1.7l.4 2.8a2 2 0 0 1-.6 1.8L7.1 10a16 16 0 0 0 6.9 6.9l1.7-1.8a2 2 0 0 1 1.8-.6l2.8.4A2 2 0 0 1 22 16.9Z"/>');b.replaceChildren(icon);b.addEventListener('click',()=>start(mode,group));}$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',()=>{for(const v of $('nxCallVideos').querySelectorAll('audio,video'))v.play().catch(()=>{});});$('nxCallMute').onclick=()=>{if(!stream)return;const tracks=stream.getAudioTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};$('nxCallCamera').onclick=()=>{if(!stream)return;const tracks=stream.getVideoTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};updateCallControlUI();init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
+function setupCallLauncher(id,mode,group){
+ const b=$(id);
+ if(!b||b.dataset.nxCallBound==='true')return;
+ b.dataset.nxCallBound='true';
+ b.disabled=false;
+ b.classList.add('nx-call-header-action');
+ b.classList.toggle('nx-call-header-video',mode==='video');
+ b.setAttribute('aria-label',(group?'Qrup ':'')+(mode==='video'?'görüntülü zəngi':'səsli zəng'));
+ const icon=document.createElement('span');
+ icon.className='nx-call-header-icon';
+ icon.innerHTML=mode==='video'?nxIcons.video:nxIcon('<path d="M22 16.9v2a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h2a2 2 0 0 1 2 1.7l.4 2.8a2 2 0 0 1-.6 1.8L7.1 10a16 16 0 0 0 6.9 6.9l1.7-1.8a2 2 0 0 1 1.8-.6l2.8.4A2 2 0 0 1 22 16.9Z"/>');
+ b.replaceChildren(icon);
+ b.addEventListener('click',()=>start(mode,group));
+}
+document.addEventListener('nexora:group-call-buttons-ready',()=>{
+ setupCallLauncher('nxGroupVoiceCall','audio',true);
+ setupCallLauncher('nxGroupVideoCall','video',true);
+});
+function wire(){
+ for(const [id,mode,group] of [['nxVoiceCall','audio',false],['nxVideoCall','video',false],['nxGroupVoiceCall','audio',true],['nxGroupVideoCall','video',true]]){
+  setupCallLauncher(id,mode,group);
+ }$('nxCallAccept').onclick=accept;$('nxCallEnd').onclick=()=>end().catch(console.error);modal.addEventListener('click',()=>{for(const v of $('nxCallVideos').querySelectorAll('audio,video'))v.play().catch(()=>{});});$('nxCallMute').onclick=()=>{if(!stream)return;const tracks=stream.getAudioTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};$('nxCallCamera').onclick=()=>{if(!stream)return;const tracks=stream.getVideoTracks();const next=!tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=next;updateCallControlUI();};updateCallControlUI();init();sb()?.auth?.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==self){init().catch(console.error);}if(event==='SIGNED_OUT'){self=null;if(incomingChannel){sb().removeChannel(incomingChannel);incomingChannel=null;}end(false).catch(console.error);}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire,{once:true});else wire();
 })();
