@@ -178,12 +178,12 @@ document.addEventListener('DOMContentLoaded',()=>{
    const {error:upError}=await sb().storage.from('nexora-reels').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(upError)throw upError;
    st.textContent='Reel paylaşılır...';
    const {error:insertError}=await sb().from('nexora_reels').insert({user_id:me,caption,media_path:path});if(insertError)throw insertError;
-   path=null;upload.close();st.textContent='';notice('Reel paylaşıldı!');await refresh();
+   path=null;$('nxReelsUploadForm').reset();if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}$('nxReelsUploadPreview').hidden=true;upload.close();st.textContent='';notice('Reel paylaşıldı!');await refresh();
   }catch(err){st.textContent=err.message||'Yükləmə alınmadı.';if(path){await sb().storage.from('nexora-reels').remove([path]).catch(()=>{});}}
   finally{uploading=false;btn.disabled=false;}
  };
  $('nxReelsSettings').onclick=()=>{document.querySelector('[data-page="profile"]')?.click();setTimeout(()=>$('openSettings')?.click(),70);};
- document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();const menuPages=new Set(['predictions','users','profile','notifications']);document.querySelector('.main-nav .nx-mobile-menu-nav')?.classList.toggle('active',menuPages.has(e.detail?.page)||e.detail?.page==='nxMenu');});
+ document.addEventListener('nexora:page-change',e=>{if(e.detail?.page==='reels')setTimeout(()=>{refresh();},0);else stopVideos();const menuPages=new Set(['predictions','users','profile','notifications']);setTimeout(()=>document.querySelector('.main-nav .nx-mobile-menu-nav')?.classList.toggle('active',menuPages.has(e.detail?.page)||e.detail?.page==='nxMenu'),0);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVideos();else resumeVisible();});
  window.addEventListener('offline',stopVideos);
  window.addEventListener('online',()=>{if(current()&&!reels.length)refresh();});
