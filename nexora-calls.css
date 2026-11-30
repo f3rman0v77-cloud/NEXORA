@@ -50,3 +50,7 @@
  #nxCallDialog[data-mode="video"] .nx-call-videos video.nx-local-video{top:calc(128px + env(safe-area-inset-top));height:130px!important;width:96px!important}
  #nxCallDialog[data-mode="audio"] #nxCallTitle{margin-top:14vh}
 }
+
+#nxCallDialog #nxCallDeviceNote{position:relative;z-index:4;max-width:540px;margin:0;padding:10px 14px;border:1px solid #c09cff70;border-radius:12px;background:#4c327b88;color:#fff;font-size:13px;line-height:1.5;text-align:center}
+#nxCallDialog #nxCallDeviceNote[hidden]{display:none!important}
+#nxCallDialog .nx-call-buttons button:disabled{opacity:.45;cursor:not-allowed}
