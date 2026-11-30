@@ -68,3 +68,49 @@
 :root[data-theme="dark"] #nxChannelsRoot .nx-channel-card{background:#1e1c2b!important;border-color:#3d354f!important}
 :root[data-theme="dark"] #nxChannelsRoot .nx-channel-card button{background:#38254f!important;color:#e1c6ff!important;border-color:#7750a2!important}
 @media(hover:hover){:root[data-theme="dark"] #nxChannelsRoot .nx-channel-actions>button:not(.primary):hover{background:#38304d!important;border-color:#a176d8!important}:root[data-theme="dark"] #nxChannelsRoot .nx-channel-options button:not(:disabled):hover{border-color:#a47de1!important}}
+
+/* Conversation-style navigation: a channel opens as its own screen, not inside discovery. */
+#predictions.nx-channel-standalone > .page-heading,
+#predictions.nx-channel-standalone > .nx-channel-mode-tabs,
+#predictions.nx-channel-creating > .page-heading,
+#predictions.nx-channel-creating > .nx-channel-mode-tabs {display:none!important;}
+#predictions.nx-channel-standalone,
+#predictions.nx-channel-creating {min-width:0;width:100%;max-width:100%;}
+#predictions.nx-channel-standalone #nxChannelsRoot,
+#predictions.nx-channel-creating #nxChannelsRoot {display:block;width:100%;min-width:0;max-width:100%;margin:0;}
+#predictions.nx-channel-standalone .nx-channel-single,
+#predictions.nx-channel-creating .nx-channel-single {
+ width:100%;max-width:none!important;min-width:0;margin:0!important;
+}
+#predictions.nx-channel-standalone .nx-channel-detail {display:flex;flex-direction:column;min-height:calc(100dvh - 138px);gap:0;}
+#predictions.nx-channel-standalone .nx-channel-detail-toolbar {
+ display:flex;gap:14px;align-items:center;position:sticky;top:70px;
+ z-index:4;padding:12px clamp(14px,2vw,24px);
+ background:var(--bg);border-bottom:1px solid var(--line);min-width:0;
+}
+#predictions.nx-channel-standalone .nx-channel-toolbar-name {
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:17px;
+}
+#predictions.nx-channel-standalone .nx-channel-detail-toolbar .nx-channel-back {
+ display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
+ margin:0;padding:0;font-size:23px;line-height:1;border-radius:12px;
+}
+#predictions.nx-channel-standalone #nxChannelContent{
+ display:block;flex:1;width:100%;max-width:none!important;min-width:0;
+ margin:0!important;padding:clamp(16px,2.2vw,30px);
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;background:transparent!important;
+}
+#predictions.nx-channel-standalone .nx-channel-heading{
+ margin-bottom:12px;gap:14px;
+}
+#predictions.nx-channel-standalone .nx-channel-heading h2{font-size:clamp(22px,2vw,30px)}
+#predictions.nx-channel-standalone #nxChannelPolls{display:grid;gap:16px;margin-top:25px;min-width:0}
+#predictions.nx-channel-standalone .nx-channel-poll{width:100%;margin:0;min-width:0;box-sizing:border-box;padding:clamp(16px,2vw,24px)}
+#predictions.nx-channel-standalone .nx-channel-actions{align-items:center}
+@media(max-width:720px){
+ #predictions.nx-channel-standalone .nx-channel-detail{min-height:calc(100dvh - 100px)}
+ #predictions.nx-channel-standalone .nx-channel-detail-toolbar{top:0;padding:10px 12px}
+ #predictions.nx-channel-standalone #nxChannelContent{padding:14px 10px 24px}
+ #predictions.nx-channel-standalone .nx-channel-actions>button{flex:1 1 auto}
+}
