@@ -1,9 +1,13 @@
 // NEXORA PWA: avoid caching authenticated pages and user data.
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+const NX_OFFLINE_CACHE="nx-offline-shell-v1";
+self.addEventListener("install", event => event.waitUntil(caches.open(NX_OFFLINE_CACHE).then(cache=>cache.addAll(["/offline.html","/nexora.png"])).then(()=>self.skipWaiting()).catch(error=>{console.warn("Offline cache unavailable:",error);return self.skipWaiting();})));
+self.addEventListener("activate", event => event.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("nx-offline-shell-")&&k!==NX_OFFLINE_CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  // Always use network; Supabase authentication and feeds must not be stale.
+  // Do not cache authenticated pages or user data; only a static offline fallback.
+  if(event.request.mode==="navigate" && new URL(event.request.url).origin===self.location.origin){
+    event.respondWith(fetch(event.request).catch(async()=> (await caches.match("/offline.html")) || Response.error()));
+  }
 });
 self.addEventListener("push", event => {
   if (!event.data) return;

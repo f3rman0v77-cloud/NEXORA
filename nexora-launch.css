@@ -1,0 +1,19 @@
+/* NEXORA launch experience. Critical first paint is also in index.html. */
+#nxLaunch{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100dvh;padding:24px;background:radial-gradient(ellipse at 48% 36%,#4b21835c,transparent 48%),radial-gradient(ellipse at 85% 85%,#311b6266,transparent 55%),#080812;color:#fff;transition:opacity .38s ease,visibility .38s ease}
+#nxLaunch.nx-launch-exit{opacity:0;visibility:hidden;pointer-events:none}
+.nx-launch-content{display:flex;align-items:center;flex-direction:column;text-align:center;width:min(90vw,380px)}
+.nx-launch-mark{position:relative;width:112px;height:112px;display:grid;place-items:center;margin-bottom:21px}
+.nx-launch-mark::before,.nx-launch-mark::after{content:"";position:absolute;inset:-7px;border-radius:32px;border:1px solid #9f62fd70;transform:rotate(13deg);animation:nxLaunchRotate 6s linear infinite}
+.nx-launch-mark::after{inset:1px;border-color:#c3a0ff38;transform:rotate(-12deg);animation-direction:reverse;animation-duration:8s}
+.nx-launch-mark img{position:relative;z-index:1;width:82px;height:82px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 0 20px #9b40f266);animation:nxLaunchPulse 2.2s ease-in-out infinite}
+.nx-launch-name{font:800 clamp(27px,6vw,36px)/1.1 system-ui,sans-serif;letter-spacing:.16em;margin:0 0 8px}
+.nx-launch-sub{font:500 13px/1.5 system-ui,sans-serif;color:#b6a9d1;letter-spacing:.12em;margin:0 0 29px}
+.nx-launch-progress{height:4px;width:min(100%,245px);border-radius:20px;background:#71618a42;overflow:hidden}
+.nx-launch-progress span{height:100%;width:38%;display:block;border-radius:inherit;background:linear-gradient(90deg,#7834ed,#c48bff,#8e45f2);animation:nxLaunchTrack 1.5s ease-in-out infinite}
+#nxLaunchState{min-height:21px;color:#cbc2dc;font:500 13px/1.6 system-ui,sans-serif;margin:20px 0 0}
+#nxLaunchRetry{cursor:pointer;margin:11px 0 0;padding:11px 19px;border:1px solid #a568f5;border-radius:12px;background:#6323ba;color:white;font:650 13px system-ui,sans-serif}
+#nxLaunchRetry[hidden]{display:none!important}
+@keyframes nxLaunchRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes nxLaunchPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 16px #913bf34d)}50%{transform:scale(1.06);filter:drop-shadow(0 0 28px #ae71ff99)}}
+@keyframes nxLaunchTrack{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){.nx-launch-mark::before,.nx-launch-mark::after,.nx-launch-mark img,.nx-launch-progress span{animation:none!important}}
