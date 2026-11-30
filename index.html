@@ -42,7 +42,7 @@
     <script src="match-center.js" defer></script>
     <script src="social-polls.js?v=3" defer></script>
     <script src="poll-channels.js?v=21" defer></script>
-    <script src="nexora-reels.js?v=1" defer></script>
+    <script src="nexora-reels.js?v=2" defer></script>
     <script src="profile-tabs.js" defer></script>
     <script>
     if ("serviceWorker" in navigator) {
@@ -60,6 +60,7 @@
     <link rel="stylesheet" href="nexora-group-about.css?v=1">
     <link rel="stylesheet" href="nexora-auth-clean.css?v=1">
     <link rel="stylesheet" href="nexora-launch.css?v=1">
+    <link rel="stylesheet" href="nexora-navigation.css?v=1">
     <script src="poll-duration-ui.js?v=1" defer></script>
 </head>
 <body>
@@ -98,14 +99,14 @@
         <aside class="sidebar">
             <div class="mini-profile"><div class="avatar" id="sidebarAvatar">NM</div><div><strong id="sidebarName">NEXORA istifadəçisi</strong><small id="sidebarHandle">@istifadeci</small></div></div>
             <nav class="main-nav" aria-label="Əsas menyu">
-                <a class="nav-link active" href="#feed" data-page="feed"><span>⌂</span> Ana səhifə</a>
-                <a class="nav-link nx-reels-nav" href="#reels" data-page="reels"><span aria-hidden="true">▣</span> Reels</a>
-                <a class="nav-link" href="#games" data-page="games"><span>⚽</span> Canlı oyunlar</a>
-                <a class="nav-link" href="#predictions" data-page="predictions"><span>▤</span> Anketlər</a>
-                <a class="nav-link" href="#messages" data-page="messages"><span>✉</span> Mesajlar</a>
-                <a class="nav-link" href="#users" data-page="users"><span>♙</span> İstifadəçilər</a>
-                <a class="nav-link" href="#profile" data-page="profile"><span>◎</span> Profilim</a>
-                <a class="nav-link nx-mobile-menu-nav" href="#nxMenu" data-page="nxMenu"><span aria-hidden="true">☷</span> Menyu</a>
+                <a class="nav-link active" href="#feed" data-page="feed"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.1 12 3.3l8.5 6.8V20h-6v-6h-5v6h-6z"/><path d="M9.5 20h5"/></svg></span> Ana səhifə</a>
+                <a class="nav-link nx-reels-nav" href="#reels" data-page="reels"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3" width="17.6" height="18" rx="4"/><path d="M3.7 9h16.6M8 3l3.8 6M15.1 3l3.8 6"/><path d="m10.2 12.5 5 3-5 3z"/></svg></span> Reels</a>
+                <a class="nav-link" href="#games" data-page="games"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8.5H6a3.5 3.5 0 0 0-3.4 2.8l-1 5.2a2.5 2.5 0 0 0 4.1 2.4l3.1-2.6h6.4l3.1 2.6a2.5 2.5 0 0 0 4.1-2.4l-1-5.2A3.5 3.5 0 0 0 18 8.5h-1.2z"/><path d="M7 11.5v5M4.5 14H9.5M16.5 13h.01M19 15h.01"/></svg></span> Canlı oyunlar</a>
+                <a class="nav-link" href="#predictions" data-page="predictions"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span> Anketlər</a>
+                <a class="nav-link" href="#messages" data-page="messages"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.4 8.4 0 0 1-8.5 8.4 9 9 0 0 1-4-.9L3 21l1.5-5A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8 11.5h8M8 15h5"/></svg></span> Mesajlar</a>
+                <a class="nav-link" href="#users" data-page="users"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.3"/><path d="M5.7 20v-1.9c0-3.2 2.6-5.2 6.3-5.2s6.3 2 6.3 5.2V20"/><path d="M18.5 8.4a2.3 2.3 0 0 1 0 4.3"/></svg></span> İstifadəçilər</a>
+                <a class="nav-link" href="#profile" data-page="profile"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.2 21v-2c0-3.6 3.4-5.6 7.8-5.6s7.8 2 7.8 5.6v2"/></svg></span> Profilim</a>
+                <a class="nav-link nx-mobile-menu-nav" href="#nxMenu" data-page="nxMenu"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.7" height="7.7" rx="1.6"/><rect x="13.3" y="3" width="7.7" height="7.7" rx="1.6"/><rect x="3" y="13.3" width="7.7" height="7.7" rx="1.6"/><rect x="13.3" y="13.3" width="7.7" height="7.7" rx="1.6"/></svg></span> Menyu</a>
             </nav>
             <p class="sidebar-note">NEXORA əyləncə və idman müzakirəsi üçündür. Real pul mərcləri yoxdur.</p>
         </aside>
@@ -122,8 +123,6 @@
     <a href="#predictions" data-page="predictions"><span>▤</span><strong>Anketlər və kanallar</strong><small>İcmanın fikrini öyrən</small></a>
     <a href="#users" data-page="users"><span>♙</span><strong>İstifadəçilər</strong><small>İnsanları kəşf et</small></a>
     <a href="#profile" data-page="profile"><span>◎</span><strong>Profilim</strong><small>Hesabına bax</small></a>
-    <a href="#notifications" data-page="notifications"><span>♧</span><strong>Bildirişlər</strong><small>Yenilikləri gör</small></a>
-    <button type="button" id="nxReelsSettings"><span>⚙</span><strong>Ayarlar</strong><small>Hesab və tətbiq</small></button>
   </div>
 </section>
 <dialog id="nxReelsUploadDialog" class="nx-reels-upload-dialog" aria-labelledby="nxReelsUploadTitle">
