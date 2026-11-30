@@ -54,3 +54,75 @@
 #nxCallDialog #nxCallDeviceNote{position:relative;z-index:4;max-width:540px;margin:0;padding:10px 14px;border:1px solid #c09cff70;border-radius:12px;background:#4c327b88;color:#fff;font-size:13px;line-height:1.5;text-align:center}
 #nxCallDialog #nxCallDeviceNote[hidden]{display:none!important}
 #nxCallDialog .nx-call-buttons button:disabled{opacity:.45;cursor:not-allowed}
+
+/* NEXORA signature calling controls: clear visual status, no emoji. */
+#nxCallDialog .nx-call-buttons{
+  display:flex!important;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:clamp(9px,2vw,16px)!important;
+  width:min(100%,620px)!important;max-width:620px!important;
+}
+#nxCallDialog .nx-call-buttons .nx-call-control{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;flex:0 1 116px;min-width:84px;max-width:160px;
+  height:88px;min-height:88px;padding:11px 8px;
+  border:1px solid #af94de52!important;border-radius:22px!important;
+  background:linear-gradient(155deg,#332a51,#18172d)!important;
+  color:#eadcff!important;box-shadow:0 9px 28px #05030e57;
+  cursor:pointer;transition:background .15s,border-color .15s,transform .15s;
+  font:700 12px/1.2 system-ui,sans-serif!important;
+}
+#nxCallDialog .nx-call-control .nx-call-control-icon{
+  display:grid;place-items:center;flex:0 0 27px;width:29px;height:29px;
+  color:#bd86ff;
+}
+#nxCallDialog .nx-call-svg{width:25px;height:25px;display:block;stroke:currentColor}
+#nxCallDialog .nx-call-control .nx-call-control-label{text-align:center;white-space:normal}
+#nxCallDialog .nx-call-buttons .nx-call-control.is-off{
+  border-color:#fd858a80!important;color:#ffe1e5!important;
+  background:linear-gradient(145deg,#5c263b,#331c30)!important;
+}
+#nxCallDialog .nx-call-control.is-off .nx-call-control-icon{color:#ff8b99}
+#nxCallDialog .nx-call-buttons #nxCallEnd.nx-call-control{
+  border-color:#f56073!important;
+  background:linear-gradient(135deg,#f74365,#bd1842)!important;
+  color:#fff!important;
+}
+#nxCallDialog #nxCallEnd .nx-call-control-icon{color:#fff}
+#nxCallDialog .nx-call-buttons #nxCallAccept.nx-call-control{
+  border-color:#2ac98d!important;background:linear-gradient(130deg,#0f9368,#076b50)!important;color:#fff!important;
+}
+#nxCallDialog #nxCallAccept .nx-call-control-icon{color:#fff}
+#nxCallDialog .nx-call-buttons .nx-call-control:focus-visible{
+  outline:2px solid #e7c3ff;outline-offset:3px;
+}
+@media(hover:hover){
+ #nxCallDialog .nx-call-buttons .nx-call-control:hover:not(:disabled){
+  transform:translateY(-2px);border-color:#d3a7ff!important;
+ }
+}
+#nxCallDialog .nx-call-buttons .nx-call-control:disabled{opacity:.5!important;cursor:not-allowed}
+#nxCallDialog .nx-call-media-badges{
+  position:relative;z-index:5;display:flex;justify-content:center;
+  align-items:center;flex-wrap:wrap;gap:8px;margin:0 auto;
+  width:min(100%,620px);
+}
+#nxCallDialog .nx-call-media-badges[hidden],
+#nxCallDialog .nx-call-media-badges span[hidden]{display:none!important}
+#nxCallDialog .nx-call-media-badges span{
+  padding:8px 12px;border-radius:999px;background:#6b293cdd;
+  color:#ffdce4;border:1px solid #f5819980;
+  font:700 12px/1.2 system-ui,sans-serif;
+}
+#nxCallDialog[data-mode="video"] .nx-call-media-badges{
+  margin-top:0;max-width:620px;
+}
+@media(max-width:480px){
+ #nxCallDialog .nx-call-buttons{gap:8px!important;padding:8px!important}
+ #nxCallDialog .nx-call-buttons .nx-call-control{
+  flex:1 1 75px;max-width:120px;min-width:72px;
+  height:75px;min-height:75px;padding:7px 4px;border-radius:17px!important;
+  font-size:11px!important;
+ }
+ #nxCallDialog .nx-call-svg{width:22px;height:22px}
+ #nxCallDialog .nx-call-control .nx-call-control-icon{height:24px;flex-basis:24px}
+}
