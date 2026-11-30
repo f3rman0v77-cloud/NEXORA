@@ -765,6 +765,9 @@ themeToggle?.addEventListener("click", () => {
             };
         });
     }
+    document.addEventListener("nexora:reel-stats-changed", () => {
+        if (activeAccount) refreshPosts().catch(error => console.warn("Reels shared stats:", error));
+    });
     async function refreshPosts() {
         try { await loadPosts(); }
         catch (error) { console.error("Posts load:", error); showToast("Paylaşımları yükləmək mümkün olmadı."); }
@@ -4304,6 +4307,52 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
         }
 
         nxProfilePanel.append(postList);
+        // Reels are regular video posts: show them on public profiles with the same IDs and counts.
+        try {
+            const videoResponse=await sb.from("nexora_posts")
+                .select("id,media_url,body,created_at")
+                .eq("user_id",profile.id).eq("media_type","video")
+                .order("created_at",{ascending:false}).limit(100);
+            if(videoResponse.error)throw videoResponse.error;
+            if(nxProfilePanel._openToken!==openToken)return;
+            const videoRows=(videoResponse.data||[]).filter(item=>/^https:\/\//i.test(item.media_url||""));
+            const videoHeading=document.createElement("h3");
+            videoHeading.className="nx-public-video-title";
+            videoHeading.textContent="Videolar";
+            nxProfilePanel.append(videoHeading);
+            if(videoRows.length){
+                const videoIds=videoRows.map(v=>v.id);
+                const likeResult=await sb.from("nexora_post_likes").select("post_id").in("post_id",videoIds);
+                const allLikes=likeResult.data||[];
+                if(nxProfilePanel._openToken!==openToken)return;
+                const grid=document.createElement("div");
+                grid.className="nx-video-grid";
+                videoRows.forEach(item=>{
+                    const button=document.createElement("button");
+                    button.type="button";button.className="nx-video-tile";
+                    button.setAttribute("aria-label","Videonu Reels-də aç");
+                    const v=document.createElement("video");
+                    v.src=item.media_url;v.preload="metadata";v.muted=true;v.playsInline=true;
+                    const overlay=document.createElement("span");
+                    overlay.className="nx-video-overlay";
+                    const title=document.createElement("span");title.textContent="▶ Video";
+                    const count=document.createElement("span");
+                    count.textContent="♥ "+allLikes.filter(l=>l.post_id===item.id).length;
+                    overlay.append(title,count);button.append(v,overlay);
+                    button.addEventListener("click",()=>{
+                        nxCloseProfile();
+                        window.nexoraOpenReel?.(item.id);
+                    });
+                    grid.append(button);
+                });
+                nxProfilePanel.append(grid);
+            }else{
+                const none=document.createElement("p");
+                none.className="nx-public-video-empty";
+                none.textContent="Hələ video paylaşılmayıb.";
+                nxProfilePanel.append(none);
+            }
+        }catch(videoError){console.warn("Public profile videos:",videoError);}
 
     } catch (error) {
         console.error("Profile error:", error);
