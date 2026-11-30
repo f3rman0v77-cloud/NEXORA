@@ -1,0 +1,86 @@
+/* NEXORA channel About: standalone branded destination, no nested discovery panel. */
+#predictions.nx-channel-standalone #nxChannelsRoot .nx-channel-about-page{
+ width:100%;max-width:none;min-height:calc(100dvh - 145px);display:flex;flex-direction:column;
+ color:var(--ink);background:var(--bg);box-sizing:border-box;
+}
+#nxChannelsRoot .nx-channel-about-top{
+ position:sticky;top:70px;z-index:5;display:flex;align-items:center;gap:15px;
+ padding:12px clamp(16px,3vw,28px);
+ border-bottom:1px solid var(--line);background:var(--bg);
+}
+#nxChannelsRoot .nx-channel-about-top button{
+ width:43px;height:43px;min-width:43px;border:1px solid var(--line);
+ display:grid;place-items:center;border-radius:13px;background:var(--surface);
+ color:var(--ink);font-size:23px;cursor:pointer;
+}
+#nxChannelsRoot .nx-channel-about-top strong{font-size:17px}
+#nxChannelsRoot .nx-channel-about-top>span{margin-left:auto;font-size:11px;letter-spacing:.14em;font-weight:800;color:#a970ff}
+#nxChannelsRoot .nx-channel-about-scroll{padding:clamp(14px,3vw,30px);flex:1;min-width:0;display:grid;align-content:start;gap:19px}
+#nxChannelsRoot .nx-channel-about-hero{
+ display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+ padding:clamp(24px,4vw,48px) 16px;
+ border:1px solid var(--line);border-radius:25px;
+ background:radial-gradient(ellipse at 50% 0%,#8038ed3d,transparent 65%),var(--surface);
+}
+#nxChannelsRoot .nx-channel-about-hero-logo{
+ display:grid;place-items:center;flex:none;width:108px;height:108px;
+ padding:5px;border:2px solid #a569ef;border-radius:31px;
+ background:linear-gradient(140deg,#46216e,#28153e);
+ box-shadow:0 15px 35px #8735f12d;overflow:hidden;
+}
+#nxChannelsRoot .nx-channel-about-hero-logo .nx-channel-logo{
+ width:100%!important;height:100%!important;min-width:0!important;
+ object-fit:cover;border:0!important;border-radius:25px!important;flex:none!important;
+}
+#nxChannelsRoot .nx-channel-about-hero-logo .nx-channel-logo-fallback{font-size:48px}
+#nxChannelsRoot .nx-channel-about-hero h2{font-size:clamp(24px,3vw,33px);margin:0;color:var(--ink);overflow-wrap:anywhere}
+#nxChannelsRoot .nx-channel-about-hero p{margin:0;max-width:560px;font-size:14px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+#nxChannelsRoot .nx-channel-about-stat{font-size:13px;color:var(--muted)}
+#nxChannelsRoot .nx-channel-about-hero button{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;min-width:160px;padding:11px 17px;
+ border:1px solid #9962e8;border-radius:13px;
+ background:#8034df1c;color:var(--ink);font:750 13px system-ui,sans-serif;cursor:pointer;
+}
+#nxChannelsRoot .nx-channel-about-hero button.nx-channel-about-edit-logo{
+ background:linear-gradient(115deg,#8b34ed,#6427bf);color:#fff;border-color:#aa69ff;
+}
+#nxChannelsRoot .nx-channel-about-members{
+ padding:clamp(14px,2.5vw,25px);border:1px solid var(--line);border-radius:23px;background:var(--surface);min-width:0;
+}
+#nxChannelsRoot .nx-channel-about-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+#nxChannelsRoot .nx-channel-about-section-head h3{font-size:17px;margin:0}
+#nxChannelsRoot .nx-channel-about-section-head>span{color:var(--muted);font-size:12px}
+#nxChannelsRoot .nx-channel-about-search{
+ display:flex;align-items:center;gap:10px;padding:0 14px;margin-bottom:13px;height:48px;
+ border:1px solid var(--line);border-radius:13px;color:#ac8ccc;background:var(--bg);
+}
+#nxChannelsRoot .nx-channel-about-search>span{font-size:24px}
+#nxChannelsRoot .nx-channel-about-search input{
+ flex:1;min-width:0;height:100%;padding:0;border:0!important;outline:0;background:transparent!important;color:var(--ink)!important;font:inherit;font-size:15px;
+}
+#nxChannelsRoot .nx-channel-about-person{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ min-height:65px;padding:12px 4px;border-bottom:1px solid var(--line);
+}
+#nxChannelsRoot .nx-channel-about-person[hidden]{display:none!important}
+#nxChannelsRoot .nx-channel-about-person:last-child{border-bottom:0}
+#nxChannelsRoot .nx-channel-about-person-info{display:grid;gap:4px;flex:1 1 170px;min-width:0}
+#nxChannelsRoot .nx-channel-about-person-info strong{font-size:14px;overflow-wrap:anywhere}
+#nxChannelsRoot .nx-channel-about-person-info small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#nxChannelsRoot .nx-channel-about-person button{
+ flex:0 0 auto;min-height:37px;padding:8px 12px;border-radius:11px;
+ border:1px solid #8e57d76b;background:#8757cb21;color:var(--ink);
+ font-size:12px;font-weight:750;cursor:pointer;
+}
+#nxChannelsRoot .nx-channel-about-person button:disabled{opacity:.5;cursor:wait}
+#nxChannelsRoot .nx-channel-actions .nx-channel-about-entry{
+ background:linear-gradient(110deg,#8336e94a,#6235ac30)!important;
+ border-color:#9f64e9!important;color:var(--ink)!important;font-weight:750!important;
+}
+@media(max-width:720px){
+ #nxChannelsRoot .nx-channel-about-top{top:0;padding:11px 13px}
+ #nxChannelsRoot .nx-channel-about-scroll{padding:12px;gap:12px}
+ #nxChannelsRoot .nx-channel-about-hero-logo{width:88px;height:88px;border-radius:25px}
+ #nxChannelsRoot .nx-channel-about-members{padding:14px}
+}
