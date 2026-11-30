@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="social-polls.css?v=2">
     <link rel="stylesheet" href="poll-channels.css?v=48">
     <link rel="stylesheet" href="nexora-channel-about.css?v=1">
+    <link rel="stylesheet" href="nexora-reels.css?v=1">
     <script src="i18n.js" defer></script>
     <script src="football-direct.js" defer></script>
     <script src="script.js?v=blocks-27" defer></script>
@@ -41,6 +42,7 @@
     <script src="match-center.js" defer></script>
     <script src="social-polls.js?v=3" defer></script>
     <script src="poll-channels.js?v=21" defer></script>
+    <script src="nexora-reels.js?v=1" defer></script>
     <script src="profile-tabs.js" defer></script>
     <script>
     if ("serviceWorker" in navigator) {
@@ -97,17 +99,53 @@
             <div class="mini-profile"><div class="avatar" id="sidebarAvatar">NM</div><div><strong id="sidebarName">NEXORA istifadəçisi</strong><small id="sidebarHandle">@istifadeci</small></div></div>
             <nav class="main-nav" aria-label="Əsas menyu">
                 <a class="nav-link active" href="#feed" data-page="feed"><span>⌂</span> Ana səhifə</a>
+                <a class="nav-link nx-reels-nav" href="#reels" data-page="reels"><span aria-hidden="true">▣</span> Reels</a>
                 <a class="nav-link" href="#games" data-page="games"><span>⚽</span> Canlı oyunlar</a>
                 <a class="nav-link" href="#predictions" data-page="predictions"><span>▤</span> Anketlər</a>
                 <a class="nav-link" href="#messages" data-page="messages"><span>✉</span> Mesajlar</a>
                 <a class="nav-link" href="#users" data-page="users"><span>♙</span> İstifadəçilər</a>
                 <a class="nav-link" href="#profile" data-page="profile"><span>◎</span> Profilim</a>
+                <a class="nav-link nx-mobile-menu-nav" href="#nxMenu" data-page="nxMenu"><span aria-hidden="true">☷</span> Menyu</a>
             </nav>
             <p class="sidebar-note">NEXORA əyləncə və idman müzakirəsi üçündür. Real pul mərcləri yoxdur.</p>
         </aside>
 
         <main>
-            <section class="page active" id="feed">
+            <section class="page" id="reels">
+  <div class="nx-reels-top"><div><span class="nx-reels-eyebrow">NEXORA VİDEO</span><h1>Reels</h1></div><button id="nxReelsUploadOpen" type="button" class="nx-reels-add">＋ Reel paylaş</button></div>
+  <div id="nxReelsFeed" class="nx-reels-feed" role="feed" aria-label="NEXORA Reels"><div class="nx-reels-empty">Reels yüklənir...</div></div>
+  <div class="nx-reels-scroll-help">Növbəti videoya keçmək üçün yuxarı sürüşdür</div>
+</section>
+<section class="page" id="nxMenu">
+  <div class="page-heading"><div><p class="eyebrow">NEXORA</p><h1>Menyu</h1></div></div>
+  <div class="nx-reels-menu-grid">
+    <a href="#predictions" data-page="predictions"><span>▤</span><strong>Anketlər və kanallar</strong><small>İcmanın fikrini öyrən</small></a>
+    <a href="#users" data-page="users"><span>♙</span><strong>İstifadəçilər</strong><small>İnsanları kəşf et</small></a>
+    <a href="#profile" data-page="profile"><span>◎</span><strong>Profilim</strong><small>Hesabına bax</small></a>
+    <a href="#notifications" data-page="notifications"><span>♧</span><strong>Bildirişlər</strong><small>Yenilikləri gör</small></a>
+    <button type="button" id="nxReelsSettings"><span>⚙</span><strong>Ayarlar</strong><small>Hesab və tətbiq</small></button>
+  </div>
+</section>
+<dialog id="nxReelsUploadDialog" class="nx-reels-upload-dialog" aria-labelledby="nxReelsUploadTitle">
+ <form id="nxReelsUploadForm">
+ <div class="nx-reels-dialog-head"><h2 id="nxReelsUploadTitle">Yeni Reel</h2><button id="nxReelsUploadClose" type="button" aria-label="Bağla">✕</button></div>
+ <label class="nx-reels-upload-video">Video seç <small>MP4, WebM və ya MOV · maksimum 30 MB · şaquli video tövsiyə olunur</small><input id="nxReelsUploadFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+ <video id="nxReelsUploadPreview" playsinline muted controls hidden></video>
+ <label class="nx-reels-caption-label">Açıqlama<textarea id="nxReelsUploadCaption" maxlength="1000" rows="3" placeholder="Videon haqqında yaz..."></textarea></label>
+ <p class="nx-reels-upload-notice">Reels hamıya açıqdır. Gizli hesablardan Reels paylaşmaq mümkün deyil.</p>
+ <p id="nxReelsUploadStatus" role="status"></p>
+ <button id="nxReelsUploadSubmit" class="nx-reels-primary" type="submit">Paylaş</button>
+ </form>
+</dialog>
+<dialog id="nxReelsCommentsDialog" class="nx-reels-comments-dialog" aria-labelledby="nxReelsCommentsTitle">
+ <div class="nx-reels-comments-shell">
+ <header><h2 id="nxReelsCommentsTitle">Şərhlər</h2><button type="button" id="nxReelsCommentsClose" aria-label="Bağla">✕</button></header>
+ <div id="nxReelsCommentsList" class="nx-reels-comments-list"></div>
+ <div id="nxReelsReplyContext" class="nx-reels-reply-context" hidden></div>
+ <form id="nxReelsCommentForm"><input id="nxReelsCommentInput" maxlength="500" placeholder="Şərh yaz..." autocomplete="off" required><button type="submit">Göndər</button></form>
+ </div>
+</dialog>
+<section class="page active" id="feed">
                 <div class="page-heading"><div><p class="eyebrow">NEXORA İCMASI</p><h1>Ana səhifə</h1></div><button class="create-post-trigger" id="openCreatePost" type="button" aria-label="Yeni paylaşım" title="Yeni paylaşım">＋</button></div>
 <div class="story-strip">
     <button class="story add-story" id="storyButton" type="button">
