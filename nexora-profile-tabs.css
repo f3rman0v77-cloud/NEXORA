@@ -1,0 +1,93 @@
+/* NEXORA profile navigation · three consistent branded tabs on desktop and phone. */
+#profile .nx-profile-content>.nx-profile-tabs{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-bottom:20px!important;
+  padding:6px!important;
+  flex-wrap:nowrap!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  border-radius:19px!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:initial!important;
+  min-width:0!important;
+  max-width:none!important;
+  width:100%!important;
+  min-height:56px!important;
+  padding:11px 9px!important;
+  gap:10px!important;
+  border-radius:14px!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  line-height:1.2!important;
+  font-weight:750!important;
+  box-sizing:border-box!important;
+  transition:background-color .16s,box-shadow .16s,color .16s!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button .nx-profile-tab-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 26px!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  padding:0!important;
+  color:inherit!important;
+  background:color-mix(in srgb,#9c50ef 11%,transparent);
+  border-radius:9px;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button .nx-profile-tab-icon svg{
+  display:block!important;
+  width:21px!important;
+  height:21px!important;
+  max-width:none!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  stroke-linejoin:round!important;
+  stroke-linecap:round!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button.active .nx-profile-tab-icon{
+  color:#fff!important;
+  background:#ffffff25!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button>span:last-child{
+  display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;
+}
+@media(max-width:720px){
+  #profile .nx-profile-content>.nx-profile-tabs{
+    gap:4px!important;padding:4px!important;margin-bottom:15px!important;border-radius:15px!important;
+  }
+  #profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]{
+    min-height:64px!important;
+    padding:7px 2px!important;
+    gap:4px!important;
+    flex-direction:column!important;
+    font-size:clamp(10px,2.7vw,13px)!important;
+    letter-spacing:-.015em!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    border-radius:12px!important;
+  }
+  #profile .nx-profile-content>.nx-profile-tabs>button .nx-profile-tab-icon{
+    width:27px!important;height:27px!important;
+    min-width:27px!important;flex-basis:27px!important;
+  }
+  #profile .nx-profile-content>.nx-profile-tabs>button .nx-profile-tab-icon svg{
+    width:20px!important;height:20px!important;
+  }
+  #profile .nx-profile-content>.nx-profile-tabs>button>span:last-child{
+    overflow:visible!important;text-overflow:clip!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #profile .nx-profile-content>.nx-profile-tabs>button{transition:none!important}
+}
