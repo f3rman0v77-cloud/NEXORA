@@ -1,0 +1,80 @@
+/* NEXORA message new-chat search: one continuous, clean field. */
+#messages #chatPicker .chat-picker-search{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:52px!important;
+  height:52px!important;
+  flex:0 0 auto!important;
+  gap:12px!important;
+  padding:0 16px!important;
+  margin:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:13px!important;
+  background:var(--bg)!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  cursor:text;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+#messages #chatPicker .chat-picker-search:focus-within{
+  border-color:#9b5de5!important;
+  box-shadow:0 0 0 3px #995ce51d!important;
+}
+#messages #chatPicker .chat-picker-search > span{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 20px!important;
+  width:20px!important;
+  height:22px!important;
+  line-height:1!important;
+  font-size:24px!important;
+  color:var(--muted)!important;
+  pointer-events:none;
+}
+#messages #chatPicker #chatPickerSearch{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  color:var(--ink)!important;
+  font-family:inherit!important;
+  font-size:15px!important;
+  font-weight:450!important;
+  line-height:normal!important;
+  letter-spacing:normal!important;
+  box-sizing:border-box!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+}
+#messages #chatPicker #chatPickerSearch::placeholder{
+  color:var(--muted)!important;
+  opacity:.9!important;
+}
+#messages #chatPicker #chatPickerSearch::-webkit-search-decoration,
+#messages #chatPicker #chatPickerSearch::-webkit-search-results-button,
+#messages #chatPicker #chatPickerSearch::-webkit-search-results-decoration{
+  display:none!important;
+}
+@media(max-width:600px){
+  #messages #chatPicker .chat-picker-search{
+    height:50px!important;
+    min-height:50px!important;
+    padding:0 13px!important;
+  }
+  #messages #chatPicker #chatPickerSearch{
+    font-size:16px!important;
+  }
+}
