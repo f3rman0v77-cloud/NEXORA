@@ -126,3 +126,47 @@
  #nxCallDialog .nx-call-svg{width:22px;height:22px}
  #nxCallDialog .nx-call-control .nx-call-control-icon{height:24px;flex-basis:24px}
 }
+
+/* NEXORA branded DM and group call launch controls. */
+#messages .chat-title .nx-call-header-action,
+#nxGroupsRoot .nx-groups-conversation .nx-call-header-action{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;min-width:46px;min-height:46px;
+  flex:0 0 46px;padding:0!important;
+  border-radius:15px!important;
+  border:1px solid #965bf977!important;
+  background:linear-gradient(145deg,#33214f,#20182f)!important;
+  color:#c994ff!important;
+  box-shadow:0 4px 16px #180c3138;
+  font-size:0!important;
+  transition:transform .15s,background .15s,border-color .15s;
+}
+#messages .chat-title .nx-call-header-action.nx-call-header-video,
+#nxGroupsRoot .nx-groups-conversation .nx-call-header-action.nx-call-header-video{
+  background:linear-gradient(145deg,#42306b,#241b3c)!important;
+  border-color:#ae78ff8a!important;color:#e1c1ff!important;
+}
+#messages .chat-title .nx-call-header-action[hidden],
+#nxGroupsRoot .nx-groups-conversation .nx-call-header-action[hidden]{display:none!important}
+#messages .chat-title .nx-call-header-action:disabled,
+#nxGroupsRoot .nx-groups-conversation .nx-call-header-action:disabled{opacity:.45;cursor:not-allowed}
+.nx-call-header-action .nx-call-header-icon{display:grid;place-items:center;width:26px;height:26px}
+.nx-call-header-action .nx-call-svg{display:block;width:23px;height:23px;stroke:currentColor}
+@media(hover:hover){
+ #messages .chat-title .nx-call-header-action:hover:not(:disabled),
+ #nxGroupsRoot .nx-groups-conversation .nx-call-header-action:hover:not(:disabled){
+  border-color:#d7b3ff!important;background:linear-gradient(145deg,#5b328f,#2d1c4c)!important;
+  transform:translateY(-1px);
+ }
+}
+#messages .chat-title .nx-call-header-action:focus-visible,
+#nxGroupsRoot .nx-groups-conversation .nx-call-header-action:focus-visible{
+  outline:2px solid #d9bbff;outline-offset:3px;
+}
+@media(max-width:560px){
+ #messages .chat-title .nx-call-header-action,
+ #nxGroupsRoot .nx-groups-conversation .nx-call-header-action{
+  width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px;border-radius:13px!important;
+ }
+ .nx-call-header-action .nx-call-svg{width:21px;height:21px}
+}
