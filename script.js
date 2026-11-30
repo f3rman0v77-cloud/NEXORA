@@ -4288,71 +4288,112 @@ if (profile.avatar_url && profile.avatar_url.startsWith("https://")) {
             nxProfilePanel.append(locked);
             return;
         }
-        const heading = document.createElement("h3");
-        heading.textContent = "Paylaşımlar";
-        heading.style.marginTop = "25px";
-        nxProfilePanel.append(heading);
 
-        const postList = document.createElement("div");
-        postList.className = "nx-profile-posts";
-
-        const userPosts = getPosts()
-            .filter(post => post.userId === profile.id)
-            .sort((a, b) => b.created - a.created);
-
-        if (!userPosts.length) {
-            postList.textContent = "Hələ paylaşım yoxdur.";
-        } else {
-            userPosts.forEach(post => postList.append(buildPost(post)));
+        // Public-profile posts and videos use the same tabs as the owner's profile.
+        // Only load this UI after the privacy/follow gate above has passed.
+        const tabShell=document.createElement("section");
+        tabShell.className="nx-public-profile-content";
+        const tabBar=document.createElement("div");
+        tabBar.className="nx-profile-tabs nx-public-profile-tabs";
+        tabBar.setAttribute("role","tablist");
+        tabBar.setAttribute("aria-label","Profil məzmunu");
+        const iconMarkup={
+            posts:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+            videos:'<rect x="3.2" y="3" width="17.6" height="18" rx="4"/><path d="M3.7 9h16.6M8 3l3.8 6M15.1 3l3.8 6"/><path d="m10.2 12.5 5 3-5 3z"/>'
+        };
+        const panels={};
+        const buttons={};
+        ["posts","videos"].forEach((type,index)=>{
+            const button=document.createElement("button");
+            button.type="button";button.setAttribute("role","tab");
+            button.dataset.publicProfileTab=type;
+            button.setAttribute("aria-selected",String(index===0));
+            button.classList.toggle("active",index===0);
+            button.innerHTML='<span class="nx-profile-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+iconMarkup[type]+'</svg></span><span>'+(type==="posts"?"Paylaşımlar":"Videolar")+'</span>';
+            buttons[type]=button;tabBar.append(button);
+            const panel=document.createElement("div");
+            panel.className="nx-public-profile-pane";
+            panel.setAttribute("role","tabpanel");
+            panel.hidden=index!==0;
+            panel.id="nxPublicProfile"+(type==="posts"?"Posts":"Videos");
+            panels[type]=panel;
+        });
+        tabShell.append(tabBar,panels.posts,panels.videos);
+        nxProfilePanel.append(tabShell);
+        function switchPublicTab(type){
+            Object.keys(buttons).forEach(key=>{
+                buttons[key].classList.toggle("active",key===type);
+                buttons[key].setAttribute("aria-selected",String(key===type));
+                panels[key].hidden=key!==type;
+            });
         }
-
-        nxProfilePanel.append(postList);
-        // Reels are regular video posts: show them on public profiles with the same IDs and counts.
-        try {
-            const videoResponse=await sb.from("nexora_posts")
-                .select("id,media_url,body,created_at")
-                .eq("user_id",profile.id).eq("media_type","video")
-                .order("created_at",{ascending:false}).limit(100);
-            if(videoResponse.error)throw videoResponse.error;
-            if(nxProfilePanel._openToken!==openToken)return;
-            const videoRows=(videoResponse.data||[]).filter(item=>/^https:\/\//i.test(item.media_url||""));
-            const videoHeading=document.createElement("h3");
-            videoHeading.className="nx-public-video-title";
-            videoHeading.textContent="Videolar";
-            nxProfilePanel.append(videoHeading);
+        Object.keys(buttons).forEach(key=>buttons[key].addEventListener("click",()=>switchPublicTab(key)));
+        panels.posts.innerHTML='<div class="empty-state">Paylaşımlar yüklənir...</div>';
+        panels.videos.innerHTML='<div class="empty-state">Videolar yüklənir...</div>';
+        try{
+            const [postResult,videoResult]=await Promise.all([
+                sb.from("nexora_posts").select("id,user_id,body,media_url,media_type,created_at")
+                    .eq("user_id",profile.id).order("created_at",{ascending:false}).limit(100),
+                sb.from("nexora_posts").select("id,media_url,body,created_at")
+                    .eq("user_id",profile.id).eq("media_type","video")
+                    .order("created_at",{ascending:false}).limit(100)
+            ]);
+            if(postResult.error)throw postResult.error;
+            if(videoResult.error)throw videoResult.error;
+            if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
+            // Recheck the relationship so removed followers cannot see stale profile contents.
+            const allowed=await sb.rpc("nexora_can_view_profile",{target_user:profile.id});
+            if(allowed.error||allowed.data!==true){
+                tabShell.remove();
+                const warning=document.createElement("div");
+                warning.className="private-profile-notice";
+                warning.textContent="🔒 Bu hesabın paylaşımları gizlidir.";
+                nxProfilePanel.append(warning);
+                return;
+            }
+            await loadPosts();
+            if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
+            const fetchedIds=new Set((postResult.data||[]).map(p=>String(p.id)));
+            const posts=getPosts().filter(post=>post.userId===profile.id&&fetchedIds.has(String(post.id)))
+                .sort((a,b)=>b.created-a.created);
+            panels.posts.replaceChildren();
+            if(posts.length)posts.forEach(post=>panels.posts.append(buildPost(post)));
+            else panels.posts.innerHTML='<div class="empty-state">Hələ paylaşım yoxdur.</div>';
+            const videoRows=(videoResult.data||[]).filter(item=>/^https:\/\//i.test(item.media_url||""));
+            panels.videos.replaceChildren();
             if(videoRows.length){
                 const videoIds=videoRows.map(v=>v.id);
-                const likeResult=await sb.from("nexora_post_likes").select("post_id").in("post_id",videoIds);
-                const allLikes=likeResult.data||[];
-                if(nxProfilePanel._openToken!==openToken)return;
+                const likes=await sb.from("nexora_post_likes").select("post_id").in("post_id",videoIds);
+                if(likes.error)throw likes.error;
+                if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
+                const likeCounts=new Map();
+                (likes.data||[]).forEach(like=>likeCounts.set(like.post_id,(likeCounts.get(like.post_id)||0)+1));
                 const grid=document.createElement("div");
                 grid.className="nx-video-grid";
                 videoRows.forEach(item=>{
                     const button=document.createElement("button");
                     button.type="button";button.className="nx-video-tile";
                     button.setAttribute("aria-label","Videonu Reels-də aç");
-                    const v=document.createElement("video");
-                    v.src=item.media_url;v.preload="metadata";v.muted=true;v.playsInline=true;
-                    const overlay=document.createElement("span");
-                    overlay.className="nx-video-overlay";
+                    const video=document.createElement("video");
+                    video.src=item.media_url;video.preload="metadata";video.muted=true;video.playsInline=true;
+                    const overlay=document.createElement("span");overlay.className="nx-video-overlay";
                     const title=document.createElement("span");title.textContent="▶ Video";
-                    const count=document.createElement("span");
-                    count.textContent="♥ "+allLikes.filter(l=>l.post_id===item.id).length;
-                    overlay.append(title,count);button.append(v,overlay);
+                    const count=document.createElement("span");count.textContent="♥ "+(likeCounts.get(item.id)||0);
+                    overlay.append(title,count);button.append(video,overlay);
                     button.addEventListener("click",()=>{
                         nxCloseProfile();
                         window.nexoraOpenReel?.(item.id);
                     });
                     grid.append(button);
                 });
-                nxProfilePanel.append(grid);
-            }else{
-                const none=document.createElement("p");
-                none.className="nx-public-video-empty";
-                none.textContent="Hələ video paylaşılmayıb.";
-                nxProfilePanel.append(none);
-            }
-        }catch(videoError){console.warn("Public profile videos:",videoError);}
+                panels.videos.append(grid);
+            }else panels.videos.innerHTML='<div class="empty-state">Hələ video paylaşılmayıb.</div>';
+        }catch(contentError){
+            if(nxProfilePanel.hidden||nxProfilePanel._openToken!==openToken)return;
+            panels.posts.innerHTML='<div class="empty-state">Paylaşımları yükləmək mümkün olmadı.</div>';
+            panels.videos.innerHTML='<div class="empty-state">Videoları yükləmək mümkün olmadı.</div>';
+            console.error("Public profile content:",contentError);
+        }
 
     } catch (error) {
         console.error("Profile error:", error);
