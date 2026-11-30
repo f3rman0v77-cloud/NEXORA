@@ -93,6 +93,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
   else feed.scrollTop=0;
  }
+ // Double-tap on global Reels likes the same post without toggling it off.
+ let lastVideoTap={id:'',at:0};
+ feed.addEventListener('click',e=>{if(e.target.closest('button'))return;const v=e.target.closest('video');if(!v)return;const card=v.closest('.nx-reel'),id=card?.dataset.postId,now=Date.now();if(lastVideoTap.id===id&&now-lastVideoTap.at<330){lastVideoTap={id:'',at:0};if(!myLiked.has(id))card.querySelector('[data-like]')?.click();const h=document.createElement('span');h.className='nx-reel-tap-heart';h.textContent='♥';card.append(h);setTimeout(()=>h.remove(),700);}else lastVideoTap={id,at:now};},true);
  feed.addEventListener('timeupdate',e=>{const v=e.target;if(!(v instanceof HTMLVideoElement)||!v.duration)return;const progress=v.closest('.nx-reel')?.querySelector('.nx-reel-progress span');if(progress)progress.style.width=(100*v.currentTime/v.duration)+'%';},true);
  function resume(){if(!visible()||sheet.open)return;const rootRect=feed.getBoundingClientRect();const cards=[...feed.querySelectorAll('.nx-reel')];const card=cards.find(c=>Math.abs(c.getBoundingClientRect().top-rootRect.top)<70);const v=card?.querySelector('video');if(v){singleVideo(v);v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}}
  feed.addEventListener('click',async e=>{
@@ -180,6 +183,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('nexora:reel-open',()=>{setTimeout(loadReels,10);});
  window.addEventListener('hashchange',()=>{if(location.hash==='#reels'&&visible())loadReels();});
  if(location.hash==='#reels'||location.hash==='#nxMenu')setTimeout(()=>document.querySelector('.main-nav [data-page="'+location.hash.slice(1)+'"]')?.click(),180);
+ window.nexoraOpenReelComments=async postId=>{commentPost=postId;replyParent=null;$('nxReelsReplyContext').hidden=true;stop();if(!sheet.open)sheet.showModal();await loadComments();};
  window.nexoraOpenReel=postId=>{
   document.querySelector('.main-nav [data-page="reels"]')?.click();
   history.replaceState(null,'',location.pathname+'?reel='+encodeURIComponent(postId)+'#reels');
