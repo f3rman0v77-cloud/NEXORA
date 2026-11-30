@@ -1,0 +1,117 @@
+/* NEXORA branded navigation. Preserve current page IDs and navigation events. */
+.sidebar .main-nav .nav-link .nx-nav-symbol{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+  min-width:28px!important;
+  padding:0!important;
+  border-radius:9px;
+  color:inherit;
+  line-height:1!important;
+}
+.sidebar .main-nav .nav-link .nx-nav-symbol svg{
+  display:block!important;
+  width:22px!important;
+  height:22px!important;
+  max-width:none!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  overflow:visible;
+  flex:none;
+  transition:transform .18s ease,stroke .18s ease;
+}
+.sidebar .main-nav .nav-link.active .nx-nav-symbol{
+  background:color-mix(in srgb,#8d43ec 14%,transparent);
+  color:#a969ff;
+}
+.sidebar .main-nav .nav-link:hover .nx-nav-symbol svg{transform:translateY(-1px)}
+/* Desktop retains the original sidebar and all its existing destinations,
+   with Reels added; the five-tab Menu is mobile-only. */
+@media (min-width:801px){
+  body .layout>.sidebar .main-nav>a.nx-mobile-menu-nav{
+    display:none!important;
+  }
+  body .layout>main>#nxMenu{display:none!important}
+  .sidebar .main-nav .nav-link .nx-nav-symbol{
+    width:30px!important;height:30px!important;flex-basis:30px!important;
+  }
+  .sidebar .main-nav .nav-link .nx-nav-symbol svg{
+    width:22px!important;height:22px!important;
+  }
+}
+/* Exact five mobile destinations: Home | Reels | Games | Messages | Menu. */
+@media (max-width:800px){
+  body .layout>.sidebar .main-nav>a.nav-link[data-page="predictions"],
+  body .layout>.sidebar .main-nav>a.nav-link[data-page="users"],
+  body .layout>.sidebar .main-nav>a.nav-link[data-page="profile"]{
+    display:none!important;
+  }
+  body .layout>.sidebar .main-nav>a.nx-mobile-menu-nav{
+    display:flex!important;
+  }
+  body .layout>.sidebar .main-nav{
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:2px!important;
+    width:100%!important;
+    max-width:none!important;
+    align-items:center!important;
+  }
+  body .layout>.sidebar .main-nav>a.nav-link{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:59px!important;
+    min-height:59px!important;
+    padding:3px 1px!important;
+    gap:3px!important;
+    border:0!important;
+    border-radius:13px!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+    line-height:1.1!important;
+    font-size:10px!important;
+    box-sizing:border-box!important;
+  }
+  body .layout>.sidebar .main-nav .nav-link>.nx-nav-symbol{
+    display:grid!important;
+    place-items:center!important;
+    width:32px!important;
+    height:32px!important;
+    min-width:32px!important;
+    flex:0 0 32px!important;
+    border-radius:11px!important;
+  }
+  body .layout>.sidebar .main-nav .nav-link>.nx-nav-symbol svg{
+    width:23px!important;height:23px!important;
+  }
+  body .layout>.sidebar .main-nav .nav-link.active>.nx-nav-symbol{
+    background:#8a3ce222!important;color:#b37aff!important;
+  }
+  body .layout>main>#nxMenu .nx-reels-menu-grid{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  }
+}
+@media(max-width:380px){
+  body .layout>.sidebar .main-nav>a.nav-link{
+    font-size:9px!important;
+    letter-spacing:-.025em;
+  }
+  body .layout>.sidebar .main-nav .nav-link>.nx-nav-symbol{
+    width:29px!important;height:29px!important;flex-basis:29px!important;
+  }
+  body .layout>.sidebar .main-nav .nav-link>.nx-nav-symbol svg{
+    width:21px!important;height:21px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar .main-nav .nav-link .nx-nav-symbol svg{transition:none!important}
+}
