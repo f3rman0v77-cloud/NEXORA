@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    }
   },{root:feed,threshold:[0,.7,1]});
   feed.querySelectorAll('.nx-reel').forEach(card=>observer.observe(card));
-  if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop-feed.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
+  if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
   else feed.scrollTop=0;
  }
  feed.addEventListener('timeupdate',e=>{const v=e.target;if(!(v instanceof HTMLVideoElement)||!v.duration)return;const progress=v.closest('.nx-reel')?.querySelector('.nx-reel-progress span');if(progress)progress.style.width=(100*v.currentTime/v.duration)+'%';},true);
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     fail(await sb().from('nexora_posts').delete().eq('id',p.id).eq('user_id',me));
     const marker='/storage/v1/object/public/post-media/';
     if(p.media_url.includes(marker)){const path=p.media_url.split(marker)[1]?.split(/[?#]/)[0];if(path)sb().storage.from('post-media').remove([decodeURIComponent(path)]).catch(console.warn);}
-    reels=reels.filter(row=>row.id!==p.id);if(reels.length)render();else empty('Hələ video paylaşılmayıb.');notice('Video silindi.');return;
+    reels=reels.filter(row=>row.id!==p.id);if(reels.length)render();else empty('Hələ video paylaşılmayıb.');document.dispatchEvent(new CustomEvent('nexora:reel-stats-changed',{detail:{postId:p.id}}));notice('Video silindi.');return;
    }
   }catch(err){if(err?.name!=='AbortError')notice(err.message||'Əməliyyat alınmadı.');}
   finally{b.disabled=false;}
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('nxReelsCommentsList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.reply){replyParent=b.dataset.reply;$('nxReelsReplyContext').hidden=false;$('nxReelsReplyContext').textContent='@'+b.dataset.user+' cavab · ləğv etmək üçün toxun';$('nxReelsCommentInput').focus();return;}
-  if(b.dataset.commentDelete){b.disabled=true;try{fail(await sb().from('nexora_post_comments').delete().eq('id',b.dataset.commentDelete).eq('user_id',me));await loadComments();}catch(err){notice(err.message);}finally{b.disabled=false;}}
+  if(b.dataset.commentDelete){b.disabled=true;try{fail(await sb().from('nexora_post_comments').delete().eq('id',b.dataset.commentDelete).eq('user_id',me));await loadComments();document.dispatchEvent(new CustomEvent('nexora:reel-stats-changed',{detail:{postId:commentPost}}));}catch(err){notice(err.message);}finally{b.disabled=false;}}
  });
  $('nxReelsReplyContext').onclick=()=>{replyParent=null;$('nxReelsReplyContext').hidden=true;};
  $('nxReelsCommentForm').addEventListener('submit',async e=>{
