@@ -1,0 +1,130 @@
+/* NEXORA video controls: a compact sound button over feed video,
+   and expandable Reels captions with a consistent branded treatment. */
+.post-card .nx-post-video-frame{
+ position:relative;
+ isolation:isolate;
+}
+.post-card .nx-post-video-frame .nx-post-sound-toggle{
+ position:absolute!important;
+ right:12px!important;
+ bottom:12px!important;
+ z-index:6!important;
+ display:grid!important;
+ place-items:center!important;
+ width:39px!important;
+ height:39px!important;
+ min-width:39px!important;
+ min-height:39px!important;
+ margin:0!important;
+ padding:8px!important;
+ border:1px solid rgba(213,181,255,.6)!important;
+ border-radius:13px!important;
+ background:linear-gradient(135deg,rgba(46,23,78,.91),rgba(14,12,30,.93))!important;
+ color:#f4eaff!important;
+ box-shadow:0 5px 18px rgba(3,2,13,.42),inset 0 1px 0 rgba(255,255,255,.1)!important;
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ cursor:pointer;
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+.post-card .nx-post-video-frame .nx-post-sound-toggle[aria-pressed="true"]{
+ border-color:#b97cfb!important;
+ background:linear-gradient(145deg,#7138c9,#421b7a)!important;
+ box-shadow:0 4px 18px rgba(119,60,205,.36)!important;
+}
+.post-card .nx-post-video-frame .nx-post-sound-toggle svg{
+ display:block!important;
+ width:21px!important;height:21px!important;
+ stroke:currentColor!important;fill:none!important;
+ flex:0 0 21px!important;
+}
+.post-card .nx-post-video-frame .nx-post-sound-toggle:focus-visible{
+ outline:2px solid #d2a7ff!important;
+ outline-offset:2px!important;
+}
+@media(max-width:540px){
+ .post-card .nx-post-video-frame .nx-post-sound-toggle{
+  right:9px!important;bottom:9px!important;
+  width:36px!important;height:36px!important;
+  min-width:36px!important;min-height:36px!important;
+  border-radius:12px!important;
+ }
+ .post-card .nx-post-video-frame .nx-post-sound-toggle svg{
+  width:19px!important;height:19px!important;
+ }
+}
+/* Reels author and long text, collapsed by default without discarding content. */
+#reels #nxReelsFeed .nx-reel-info{
+ bottom:22px!important;
+ gap:7px!important;
+}
+#reels #nxReelsFeed .nx-reel-caption-wrap{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ gap:4px!important;
+ max-width:100%;
+ min-width:0;
+}
+#reels #nxReelsFeed .nx-reel-caption{
+ display:-webkit-box!important;
+ -webkit-line-clamp:2;
+ -webkit-box-orient:vertical;
+ line-clamp:2;
+ margin:0!important;
+ max-height:none!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ color:#f7f2ff!important;
+ font-size:13px!important;
+ line-height:1.45!important;
+ text-shadow:0 1px 7px rgba(0,0,0,.9);
+}
+#reels #nxReelsFeed .nx-reel-caption-wrap.nx-caption-expanded .nx-reel-caption{
+ display:block!important;
+ -webkit-line-clamp:unset!important;
+ line-clamp:unset;
+ max-height:min(45dvh,360px)!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#ab73f1 transparent;
+ background:rgba(19,11,34,.86);
+ padding:11px 12px;
+ border:1px solid rgba(195,149,255,.3);
+ border-radius:12px;
+ backdrop-filter:blur(12px);
+}
+#reels #nxReelsFeed .nx-reel-caption-toggle{
+ display:inline-flex!important;
+ align-items:center!important;
+ gap:4px!important;
+ margin:1px 0 0!important;
+ padding:5px 9px!important;
+ border:1px solid rgba(189,133,255,.36)!important;
+ border-radius:9px!important;
+ background:linear-gradient(145deg,rgba(91,47,163,.8),rgba(36,21,68,.82))!important;
+ color:#eee0ff!important;
+ font:750 11px/1.2 system-ui,sans-serif!important;
+ cursor:pointer;
+ white-space:nowrap;
+ -webkit-tap-highlight-color:transparent;
+}
+#reels #nxReelsFeed .nx-reel-caption-toggle span{font-size:14px;line-height:1}
+#reels #nxReelsFeed .nx-reel-caption-toggle:focus-visible{
+ outline:2px solid #d9acff!important;outline-offset:2px;
+}
+@media(max-width:800px){
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-info{
+  bottom:calc(75px + env(safe-area-inset-bottom,0px))!important;
+  left:12px!important;
+  right:78px!important;
+ }
+ #reels #nxReelsFeed .nx-reel-caption-wrap.nx-caption-expanded .nx-reel-caption{
+  max-height:min(34dvh,280px)!important;
+ }
+}
