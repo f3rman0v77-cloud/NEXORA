@@ -83,7 +83,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     (u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':'<span class="nx-reel-avatar">'+esc((u.username||'N')[0].toUpperCase())+'</span>')+
     '<button type="button" data-profile="'+esc(u.username)+'">@'+esc(u.username)+'</button>'+
     (!isOwn?'<button type="button" class="nx-reel-follow '+(following.has(p.user_id)?'is-following':'')+'" data-follow="'+esc(p.user_id)+'">'+(following.has(p.user_id)?'İzləyirsən':pending.has(p.user_id)?'İstək göndərildi':'＋ İzlə')+'</button>':'')+
-    '</div><p class="nx-reel-caption">'+esc(p.body)+'</p></div>'+
+    '</div><div class="nx-reel-caption-wrap"><p class="nx-reel-caption">'+esc(p.body)+'</p>'+
+    (String(p.body||'').length>100||String(p.body||'').includes('\n')?'<button type="button" class="nx-reel-caption-toggle" data-caption-toggle="'+esc(p.id)+'" aria-expanded="false">Davamını oxu <span aria-hidden="true">⌄</span></button>':'')+
+    '</div></div>'+
     '<div class="nx-reel-actions"><button type="button" data-like="'+esc(p.id)+'" class="'+(myLiked.has(p.id)?'liked':'')+'" aria-label="Bəyən">'+heart+'<span>'+p.likeCount+'</span></button>'+
     '<button type="button" data-comments="'+esc(p.id)+'" aria-label="Şərhlər">'+commentIcon+'<span>'+p.commentCount+'</span></button>'+
     '<button type="button" data-share="'+esc(p.id)+'" aria-label="Paylaş">'+share+'<span>Paylaş</span></button>'+
@@ -176,6 +178,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   const b=e.target.closest('button');
   if(!b){return; /* One tap never pauses a Reels video. */}
   try{
+   if(b.dataset.captionToggle){
+    const wrap=b.closest('.nx-reel-caption-wrap');
+    const expanded=wrap?.classList.toggle('nx-caption-expanded')||false;
+    b.setAttribute('aria-expanded',String(expanded));
+    b.innerHTML=expanded?'Qısalt <span aria-hidden="true">⌃</span>':'Davamını oxu <span aria-hidden="true">⌄</span>';
+    return;
+   }
    if(b.dataset.profile){stop();window.nexoraOpenProfile?.(b.dataset.profile);return;}
    if(b.dataset.like){const id=b.dataset.like;b.disabled=true;
     if(myLiked.has(id))fail(await sb().from('nexora_post_likes').delete().eq('post_id',id).eq('user_id',me));
