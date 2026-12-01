@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
  'use strict';
  const root=document.querySelector('.layout>main')||document.body;
- let observed=new Set(),active=null,raf=0,soundUnlocked=false,unmutePending=false;
+ let observed=new Set(),active=null,raf=0,soundUnlocked=false;
  const canPlay=video=>{
   if(document.hidden||!video?.isConnected)return false;
   const page=video.closest('.page');
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       best.muted=false;
       best.play().then(()=>{soundUnlocked=true;}).catch(()=>{
        // Only pre-gesture fallback: muted preview until the first interaction.
-       best.muted=true;best.play().catch(()=>{});
+       if(!soundUnlocked){best.muted=true;best.play().catch(()=>{});}
       });
      }
     }
