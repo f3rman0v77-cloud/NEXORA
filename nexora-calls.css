@@ -170,3 +170,11 @@
  }
  .nx-call-header-action .nx-call-svg{width:21px;height:21px}
 }
+
+/* Correct front-camera preview orientation; never mirror the remote participant. */
+#nxCallDialog[data-mode="video"] .nx-call-videos video.nx-local-video{
+  transform:scaleX(-1)!important;
+}
+#nxCallDialog[data-mode="video"] .nx-call-videos video.nx-remote-video{
+  transform:none!important;
+}
