@@ -1,0 +1,70 @@
+/* NEXORA • consistent post actions + scoped Reels conversations. */
+.post-card .post-actions{
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+ column-gap:9px!important;row-gap:8px!important;padding-top:13px!important;
+ margin-top:15px!important;border-top:1px solid var(--line,rgba(151,112,211,.2));
+}
+.post-card .post-actions>button.like-button,
+.post-card .post-actions>button.comment-toggle,
+.post-card .post-actions>button.share-button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;min-height:39px!important;padding:8px 13px!important;
+ border:1px solid transparent!important;border-radius:12px!important;
+ background:color-mix(in srgb,var(--surface,#211b2d) 84%,#9956eb 16%)!important;
+ color:var(--ink,#eae6fa)!important;font-size:13px!important;font-weight:650!important;
+ cursor:pointer!important;line-height:1.1!important;white-space:nowrap!important;
+ transition:background .18s,border-color .18s,transform .18s!important;
+}
+.post-card .post-actions .nx-post-action-icon{
+ width:20px!important;height:20px!important;display:block!important;flex-shrink:0!important;
+ color:#a879f0;fill:none;stroke:currentColor;
+}
+.post-card .post-actions .heart-glyph{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ font-size:0!important;line-height:0!important;
+}
+.post-card .post-actions .like-button.liked{
+ color:#ee6c98!important;background:rgba(219,65,117,.1)!important;
+ border-color:rgba(239,97,145,.28)!important;
+}
+.post-card .post-actions .like-button.liked .nx-post-action-icon{
+ color:#ee6c98;fill:rgba(235,79,137,.25);
+}
+.post-card .post-actions .share-button .nx-post-action-icon{color:#aa8de9}
+.post-card .post-actions .comment-toggle .nx-post-action-icon{color:#9a76e9}
+.post-card .post-actions .post-more-wrap{margin-left:auto!important}
+.post-card .post-actions button:focus-visible{
+ outline:2px solid #ad70eb!important;outline-offset:2px;
+}
+@media(hover:hover){
+ .post-card .post-actions>button:hover{
+  transform:translateY(-1px);border-color:rgba(165,109,239,.4)!important;
+  background:color-mix(in srgb,var(--surface,#211b2d) 72%,#9956eb 28%)!important;
+ }
+}
+@media(max-width:480px){
+ .post-card .post-actions{column-gap:5px!important;row-gap:7px!important}
+ .post-card .post-actions>button.like-button,
+ .post-card .post-actions>button.comment-toggle,
+ .post-card .post-actions>button.share-button{
+  gap:5px!important;min-height:37px!important;padding:7px 9px!important;
+  font-size:12px!important;border-radius:10px!important;
+ }
+ .post-card .post-actions .nx-post-action-icon{width:18px!important;height:18px!important}
+}
+.nx-reels-comments-dialog .nx-reels-comment.nx-reels-reply{
+ margin-left:calc(10px + (var(--nx-reply-depth,1) - 1)*6px)!important;
+ border-left:2px solid #9454e7!important;
+ border-radius:4px 12px 12px 4px!important;
+ background:color-mix(in srgb,var(--bg,#13101c) 89%,#9151df 11%)!important;
+}
+.nx-reels-comments-dialog .nx-reels-reply-reference{
+ display:flex;flex-direction:column;gap:3px;
+ padding:6px 9px;border-radius:8px;background:rgba(141,79,215,.10);
+ color:var(--muted,#c4b6d6);font-size:11px;
+}
+.nx-reels-comments-dialog .nx-reels-reply-reference>span:first-child{font-weight:750;color:#b883f5}
+.nx-reels-comments-dialog .nx-reels-reply-quote{
+ display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font-style:italic;
+}
