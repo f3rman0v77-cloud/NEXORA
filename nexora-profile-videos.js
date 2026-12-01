@@ -48,13 +48,41 @@ document.addEventListener('DOMContentLoaded',()=>{
   root=document.createElement('div');root.className='nx-profile-video-viewer';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','@'+profile.username+' videoları');
   root.innerHTML='<header class="nx-profile-video-header"><button type="button" class="nx-profile-video-back" aria-label="Profilə qayıt">←</button><strong>@'+esc(profile.username)+' · Videolar</strong><span>'+entries.length+' video</span></header><div class="nx-profile-video-feed"></div>';
   feed=root.querySelector('.nx-profile-video-feed');
-  feed.innerHTML=entries.map(p=>'<article class="nx-reel" data-post-id="'+esc(p.id)+'"><video playsinline loop preload="metadata" src="'+esc(p.media_url)+'"></video><div class="nx-profile-video-caption"><strong>@'+esc(profile.username)+'</strong><p>'+esc(p.body)+'</p></div><div class="nx-profile-video-actions"><button type="button" data-like="'+esc(p.id)+'" class="'+(liked.has(p.id)?'liked':'')+'" aria-label="Bəyən">'+nxHeart+'<span>'+counts.likes.get(p.id)+'</span></button><button type="button" data-comments="'+esc(p.id)+'" aria-label="Şərhlər">'+nxComment+'<span>'+counts.comments.get(p.id)+'</span></button><button type="button" data-share="'+esc(p.id)+'" aria-label="Paylaş">'+nxShare+'<span>Paylaş</span></button></div><div class="nx-profile-video-heart" aria-hidden="true">♥</div></article>').join('');
+  feed.innerHTML=entries.map(p=>'<article class="nx-reel" data-post-id="'+esc(p.id)+'"><video playsinline loop preload="metadata" src="'+esc(p.media_url)+'"></video><div class="nx-profile-video-caption"><strong>@'+esc(profile.username)+'</strong><p>'+esc(p.body)+'</p></div><div class="nx-profile-video-actions"><button type="button" data-like="'+esc(p.id)+'" class="'+(liked.has(p.id)?'liked':'')+'" aria-label="Bəyən">'+nxHeart+'<span>'+counts.likes.get(p.id)+'</span></button><button type="button" data-comments="'+esc(p.id)+'" aria-label="Şərhlər">'+nxComment+'<span>'+counts.comments.get(p.id)+'</span></button><button type="button" data-share="'+esc(p.id)+'" aria-label="Paylaş">'+nxShare+'<span>Paylaş</span></button></div><div class="nx-profile-video-heart" aria-hidden="true">♥</div><div class="nx-reel-progress" aria-label="Video müddəti"><span></span></div></article>').join('');
   document.body.append(root);document.body.classList.add('nx-profile-video-open');
   root.querySelector('.nx-profile-video-back').addEventListener('click',close);
   observer=new IntersectionObserver(changes=>{if(!root)return;for(const entry of changes){const v=entry.target.querySelector('video');if(!v)continue;if(entry.isIntersecting&&entry.intersectionRatio>=.7){feed.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause();});v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}else v.pause();}},{root:feed,threshold:[0,.7,1]});
   feed.querySelectorAll('.nx-reel').forEach(card=>observer.observe(card));
   const start=feed.querySelector('.nx-reel[data-post-id="'+startId+'"]');if(start)feed.scrollTop=start.offsetTop;
   requestAnimationFrame(playCurrent);
+  // Profile Reels also show playback progress and pause only during a hold.
+  feed.addEventListener('timeupdate',event=>{
+   const video=event.target;if(!(video instanceof HTMLVideoElement)||!Number.isFinite(video.duration)||video.duration<=0)return;
+   const bar=video.closest('.nx-reel')?.querySelector('.nx-reel-progress span');
+   if(bar)bar.style.width=(100*video.currentTime/video.duration)+'%';
+  },true);
+  const holdStates=new Map();
+  feed.addEventListener('pointerdown',event=>{
+   if(event.target.closest('button'))return;
+   const video=event.target.closest('video');if(!video||event.button!==0)return;
+   const state={video,x:event.clientX,y:event.clientY,paused:false,timer:null};
+   state.timer=setTimeout(()=>{if(video.isConnected&&!video.paused){video.pause();state.paused=true;}},240);
+   holdStates.set(event.pointerId,state);
+  },{passive:true});
+  feed.addEventListener('pointermove',event=>{
+   const state=holdStates.get(event.pointerId);if(!state)return;
+   if(Math.abs(event.clientX-state.x)>12||Math.abs(event.clientY-state.y)>12){
+    clearTimeout(state.timer);holdStates.delete(event.pointerId);
+    if(state.paused&&state.video.isConnected&&!document.getElementById('nxReelsCommentsDialog')?.open)state.video.play().catch(()=>{});
+   }
+  },{passive:true});
+  const releaseHold=event=>{
+   const state=holdStates.get(event.pointerId);if(!state)return;
+   clearTimeout(state.timer);holdStates.delete(event.pointerId);
+   if(state.paused&&state.video.isConnected&&!document.getElementById('nxReelsCommentsDialog')?.open)state.video.play().catch(()=>{});
+  };
+  feed.addEventListener('pointerup',releaseHold,{passive:true});
+  feed.addEventListener('pointercancel',releaseHold,{passive:true});
   let lastTap={id:'',at:0};
   feed.addEventListener('click',async event=>{
    const button=event.target.closest('button'),card=event.target.closest('.nx-reel');if(!card)return;
@@ -70,7 +98,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const h=card.querySelector('.nx-profile-video-heart');h.classList.remove('show');void h.offsetWidth;h.classList.add('show');
    }else{
     lastTap={id,at:now};
-    if(video.paused)video.play().catch(()=>{});else video.pause();
+    // A normal tap never pauses playback.
    }
   });
  }
