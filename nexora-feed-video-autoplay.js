@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
  'use strict';
  const root=document.querySelector('.layout>main')||document.body;
- let observed=new Set(),ratios=new Map(),active=null,raf=0;
+ let observed=new Set(),active=null,raf=0,soundUnlocked=false,unmutePending=false;
  const canPlay=video=>{
   if(document.hidden||!video?.isConnected)return false;
   const page=video.closest('.page');
@@ -34,10 +34,22 @@ document.addEventListener('DOMContentLoaded',()=>{
    }
   }
   if(best){
-   best.muted=true;best.defaultMuted=true;best.playsInline=true;best.loop=true;
+   best.playsInline=true;best.loop=true;
+   // Browsers restrict autoplay with audio before the first user gesture.
+   // Never silently force-feed mute once a gesture has unlocked sound.
+   if(soundUnlocked){best.muted=false;best.defaultMuted=false;best.volume=1;}
    if(best!==active||best.paused){
-    // A held video is intentionally paused; never override until release.
-    if(!best.dataset.nxHeld)best.play().catch(()=>{});
+    if(!best.dataset.nxHeld){
+     if(soundUnlocked){
+      best.play().catch(error=>console.warn('Feed video audio playback:',error));
+     }else{
+      best.muted=false;
+      best.play().then(()=>{soundUnlocked=true;}).catch(()=>{
+       // Only pre-gesture fallback: muted preview until the first interaction.
+       best.muted=true;best.play().catch(()=>{});
+      });
+     }
+    }
    }
   }
   active=best;
@@ -48,7 +60,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const video of root.querySelectorAll('.post-card video.post-media')){
    if(observed.has(video))continue;
    observed.add(video);
-   video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
+   video.muted=!soundUnlocked;video.defaultMuted=!soundUnlocked;video.playsInline=true;video.loop=true;
    video.autoplay=true;video.preload='metadata';
    video.setAttribute('webkit-playsinline','');
    video.setAttribute('disablepictureinpicture','');
@@ -63,6 +75,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  // Posts are dynamically regenerated after Supabase requests.
  const mutation=new MutationObserver(()=>{refresh();});
  mutation.observe(root,{subtree:true,childList:true});
+ // First normal interaction unlocks sound; it never toggles pause.
+ const unlockSound=()=>{
+  soundUnlocked=true;
+  if(active?.isConnected&&canPlay(active)){
+   active.muted=false;active.defaultMuted=false;active.volume=1;
+   if(!active.dataset.nxHeld)active.play().catch(error=>console.warn('Audio unlock:',error));
+  }
+ };
+ document.addEventListener('pointerdown',unlockSound,{passive:true});
+ document.addEventListener('keydown',unlockSound);
  addEventListener('scroll',queue,{passive:true,capture:true});
  addEventListener('resize',queue,{passive:true});
  document.addEventListener('visibilitychange',queue);
