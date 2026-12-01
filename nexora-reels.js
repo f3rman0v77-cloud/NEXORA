@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   feed.innerHTML=reels.map((p,i)=>{
    const u=p.profile,isOwn=p.user_id===me;
    return '<article class="nx-reel" data-post-id="'+esc(p.id)+'" role="article" aria-label="Video '+(i+1)+'">'+
-    '<video src="'+esc(p.media_url)+'" playsinline webkit-playsinline muted loop preload="'+(i===0?'metadata':'none')+'" controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback draggable="false"></video>'+
+    '<video src="'+esc(p.media_url)+'" playsinline webkit-playsinline muted loop preload="'+(i===0?'metadata':'none')+'" controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback draggable="false"></video><div class="nx-reel-hit-zone" aria-label="Video sahəsi"></div>'+
     '<div class="nx-reel-info"><div class="nx-reel-author">'+
     (u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':'<span class="nx-reel-avatar">'+esc((u.username||'N')[0].toUpperCase())+'</span>')+
     '<button type="button" data-profile="'+esc(u.username)+'">@'+esc(u.username)+'</button>'+
@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   feed.querySelectorAll('.nx-reel').forEach(card=>{
    const v=card.querySelector('video');
    if(v){v.addEventListener('contextmenu',event=>event.preventDefault());v.addEventListener('dragstart',event=>event.preventDefault());}
+   card.querySelector('.nx-reel-hit-zone')?.addEventListener('contextmenu',event=>event.preventDefault());
    observer.observe(card);
   });
   activeReelScrollHandler=updateCurrent;
@@ -123,7 +124,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const reelHold=new Map();
  feed.addEventListener('pointerdown',event=>{
   if(event.target.closest('button'))return;
-  const video=event.target.closest('video');
+  const video=event.target.closest('.nx-reel-hit-zone')?.closest('.nx-reel')?.querySelector('video')||event.target.closest('video');
   if(!video||event.button!==0||!video.closest('.nx-reel'))return;
   const key=event.pointerId;
   const state={video,x:event.clientX,y:event.clientY,paused:false,timer:null};
@@ -149,7 +150,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  feed.addEventListener('pointercancel',endReelHold,{passive:true});
  // Double-tap on global Reels likes the same post without toggling it off.
  let lastVideoTap={id:'',at:0};
- feed.addEventListener('click',e=>{if(e.target.closest('button'))return;const v=e.target.closest('video');if(!v)return;const card=v.closest('.nx-reel'),id=card?.dataset.postId,now=Date.now();if(lastVideoTap.id===id&&now-lastVideoTap.at<330){lastVideoTap={id:'',at:0};if(!myLiked.has(id))card.querySelector('[data-like]')?.click();const h=document.createElement('span');h.className='nx-reel-tap-heart';h.textContent='♥';card.append(h);setTimeout(()=>h.remove(),700);}else lastVideoTap={id,at:now};},true);
+ feed.addEventListener('click',e=>{if(e.target.closest('button'))return;const v=e.target.closest('.nx-reel-hit-zone')?.closest('.nx-reel')?.querySelector('video')||e.target.closest('video');if(!v)return;const card=v.closest('.nx-reel'),id=card?.dataset.postId,now=Date.now();if(lastVideoTap.id===id&&now-lastVideoTap.at<330){lastVideoTap={id:'',at:0};if(!myLiked.has(id))card.querySelector('[data-like]')?.click();const h=document.createElement('span');h.className='nx-reel-tap-heart';h.textContent='♥';card.append(h);setTimeout(()=>h.remove(),700);}else lastVideoTap={id,at:now};},true);
  feed.addEventListener('timeupdate',e=>{const v=e.target;if(!(v instanceof HTMLVideoElement)||!v.duration)return;const progress=v.closest('.nx-reel')?.querySelector('.nx-reel-progress span');if(progress)progress.style.width=(100*v.currentTime/v.duration)+'%';},true);
  function resume(){if(!visible()||sheet.open)return;const rootRect=feed.getBoundingClientRect();const cards=[...feed.querySelectorAll('.nx-reel')];const card=cards.find(c=>Math.abs(c.getBoundingClientRect().top-rootRect.top)<70);const v=card?.querySelector('video');if(v){singleVideo(v);v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}}
  feed.addEventListener('click',async e=>{
