@@ -632,7 +632,17 @@ themeToggle?.addEventListener("click", () => {
         const avatar = document.createElement("span");
         avatar.className = "nx-comment-avatar";
         avatar.setAttribute("aria-hidden","true");
-        avatar.textContent = String(comment.name || comment.username || "N").trim().slice(0,1).toLocaleUpperCase("az-AZ");
+        const avatarLabel = String(comment.name || comment.username || "İstifadəçi").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toLocaleUpperCase("az-AZ");
+        const avatarUrl = String(comment.avatar || "").trim();
+        if (avatarUrl.startsWith("https://")) {
+            const photo = document.createElement("img");
+            photo.src = avatarUrl;
+            photo.alt = "";
+            photo.loading = "lazy";
+            photo.decoding = "async";
+            photo.onerror = () => { photo.remove(); avatar.textContent = avatarLabel; };
+            avatar.append(photo);
+        } else avatar.textContent = avatarLabel;
         item.append(avatar);
         const line = document.createElement("p");
         const authorName = document.createElement("strong");
@@ -786,7 +796,7 @@ themeToggle?.addEventListener("click", () => {
                 comments: comments.filter(comment => comment.post_id === post.id).map(comment => {
                     const commenter = profiles.get(comment.user_id) || {};
                     const likedUsers = commentLikeMap.get(comment.id) || [];
-                    return { id:comment.id, parentId:comment.parent_comment_id, userId: comment.user_id, username: commenter.username || "", name: commenter.name || commenter.username || "İstifadəçi", text: comment.body, created: new Date(comment.created_at).getTime(), likes: likedUsers.length, likedByMe: Boolean(currentUserId) && likedUsers.includes(currentUserId) };
+                    return { id:comment.id, parentId:comment.parent_comment_id, userId: comment.user_id, username: commenter.username || "", name: commenter.name || commenter.username || "İstifadəçi", avatar: commenter.avatar_url || "", text: comment.body, created: new Date(comment.created_at).getTime(), likes: likedUsers.length, likedByMe: Boolean(currentUserId) && likedUsers.includes(currentUserId) };
                 }),
                 created: new Date(post.created_at).getTime()
             };
@@ -2894,7 +2904,7 @@ themeToggle?.addEventListener("click", () => {
         const post = getPosts().find(entry => entry.id && String(entry.id) === String(postId));
         // ID əvvəlcədən yaradılır ki, bildiriş dəqiq həmin şərhə yönləndirsin və şərh dərhal bəyənilə/cavablana bilsin
         const commentId = nxUuid();
-        const newComment = { id: commentId, parentId: parentCommentId, userId: activeAccount.supabaseUserId || "", username: activeAccount.username, name: activeAccount.name, text: value, created: Date.now(), likes: 0, likedByMe: false };
+        const newComment = { id: commentId, parentId: parentCommentId, userId: activeAccount.supabaseUserId || "", username: activeAccount.username, name: activeAccount.name, avatar: activeAccount.avatar || "", text: value, created: Date.now(), likes: 0, likedByMe: false };
         const item = makeCommentItem(newComment);
         const commentsList = $(".comments-list", event.target.parentElement);
         const parentNode = parentCommentId ? [...commentsList.querySelectorAll(".comment-item")].find(node => node.dataset.commentId === String(parentCommentId)) : null;
