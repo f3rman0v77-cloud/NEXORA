@@ -146,13 +146,32 @@ document.addEventListener('DOMContentLoaded',()=>{
    const profiles=authors.length?fail(await sb().from('nexora_profiles').select('id,username').in('id',authors)):[];
    const usernames=new Map(profiles.map(p=>[p.id,p.username]));
    $('nxReelsCommentsTitle').textContent='Şərhlər · '+rows.length;
-   $('nxReelsCommentsList').innerHTML=rows.map(c=>{
-    const parent=rows.find(p=>p.id===c.parent_comment_id);
-    return '<article class="nx-reels-comment" '+(parent?'style="margin-left:19px;border-left:2px solid #9454e7"':'')+'><div class="nx-reels-comment-meta"><strong>@'+esc(usernames.get(c.user_id)||'istifadəçi')+'</strong><small>'+new Date(c.created_at).toLocaleString('az-AZ')+'</small></div>'+
-    (parent?'<small>↳ @'+esc(usernames.get(parent.user_id)||'istifadəçi')+' cavabı</small>':'')+
-    '<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(c.id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'">Cavab ver</button>'+
-    (c.user_id===me?'<button type="button" data-comment-delete="'+esc(c.id)+'">Sil</button>':'')+'</div></article>';
-   }).join('')||'<p class="nx-reels-empty">İlk şərhi sən yaz!</p>';
+   // Keep replies attached to their exact parent, not at the end of the thread.
+   const byId=new Map(rows.map(c=>[String(c.id),c]));
+   const children=new Map(),roots=[];
+   for(const c of rows){
+    const parentId=c.parent_comment_id==null?'':String(c.parent_comment_id);
+    if(parentId&&byId.has(parentId)&&parentId!==String(c.id)){
+     if(!children.has(parentId))children.set(parentId,[]);
+     children.get(parentId).push(c);
+    }else roots.push(c);
+   }
+   const rendered=new Set();
+   const renderComment=(c,depth=0)=>{
+    const id=String(c.id);
+    if(rendered.has(id))return '';
+    rendered.add(id);
+    const parent=c.parent_comment_id?byId.get(String(c.parent_comment_id)):null;
+    const parentUser=parent?(usernames.get(parent.user_id)||'istifadəçi'):'';
+    const replyReference=parent?'<div class="nx-reels-reply-reference"><span>↳ @'+esc(parentUser)+' cavab</span><span class="nx-reels-reply-quote">'+esc(String(parent.body||'').slice(0,130))+'</span></div>':'';
+    const html='<article class="nx-reels-comment'+(parent?' nx-reels-reply':'')+'" data-comment-id="'+esc(id)+'" style="--nx-reply-depth:'+Math.min(depth,2)+'">'+
+     '<div class="nx-reels-comment-meta"><strong>@'+esc(usernames.get(c.user_id)||'istifadəçi')+'</strong><small>'+new Date(c.created_at).toLocaleString('az-AZ')+'</small></div>'+
+     replyReference+'<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'">Cavab ver</button>'+
+     (c.user_id===me?'<button type="button" data-comment-delete="'+esc(id)+'">Sil</button>':'')+'</div></article>';
+    return html+(children.get(id)||[]).map(reply=>renderComment(reply,depth+1)).join('');
+   };
+   const grouped=roots.map(c=>renderComment(c)).join('')+rows.filter(c=>!rendered.has(String(c.id))).map(c=>renderComment(c)).join('');
+   $('nxReelsCommentsList').innerHTML=grouped||'<p class="nx-reels-empty">İlk şərhi sən yaz!</p>';
    const row=reels.find(p=>p.id===commentPost);
    if(row){row.commentCount=rows.length;const el=feed.querySelector('[data-comments="'+row.id+'"] span');if(el)el.textContent=rows.length;}
   }catch(err){$('nxReelsCommentsList').textContent=err.message||'Şərhlər yüklənmədi.';}
