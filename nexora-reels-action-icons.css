@@ -1,0 +1,111 @@
+/* NEXORA Reels visual identity — global feed and profile-scoped player. */
+#reels #nxReelsFeed .nx-reel-actions,
+.nx-profile-video-viewer .nx-profile-video-actions{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ gap:12px!important;
+}
+#reels #nxReelsFeed .nx-reel-actions>button,
+.nx-profile-video-viewer .nx-profile-video-actions>button{
+ appearance:none;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:5px!important;
+ box-sizing:border-box!important;
+ width:65px!important;
+ min-width:65px!important;
+ min-height:65px!important;
+ padding:9px 6px!important;
+ border:1px solid rgba(190,143,250,.38)!important;
+ border-radius:20px!important;
+ background:linear-gradient(155deg,rgba(42,25,71,.88),rgba(16,13,31,.87))!important;
+ color:#f7f2ff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 25px rgba(5,3,13,.37)!important;
+ backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important;
+ font:750 11px/1.16 system-ui,sans-serif!important;
+ letter-spacing:.01em!important;
+ white-space:nowrap!important;
+ text-align:center!important;
+ transition:transform .16s ease,border-color .16s ease,background .16s ease!important;
+ cursor:pointer;
+}
+#reels #nxReelsFeed .nx-reel-actions>button svg,
+.nx-profile-video-viewer .nx-profile-video-actions>button svg.nx-reel-branded-icon{
+ display:block!important;
+ width:26px!important;
+ height:26px!important;
+ flex:0 0 26px!important;
+ margin:0!important;
+ fill:none;
+ stroke:#f1e6ff;
+ stroke-width:1.9;
+ filter:drop-shadow(0 0 5px rgba(167,111,255,.13));
+}
+#reels #nxReelsFeed .nx-reel-actions>button[data-like] svg,
+.nx-profile-video-viewer .nx-profile-video-actions>button[data-like] svg{
+ stroke:#e9d9ff;
+}
+#reels #nxReelsFeed .nx-reel-actions>button[data-comments] svg,
+.nx-profile-video-viewer .nx-profile-video-actions>button[data-comments] svg{
+ stroke:#d4b4ff;
+}
+#reels #nxReelsFeed .nx-reel-actions>button[data-share] svg,
+.nx-profile-video-viewer .nx-profile-video-actions>button[data-share] svg{
+ stroke:#bda3ff;
+}
+#reels #nxReelsFeed .nx-reel-actions>button[data-sound] svg{stroke:#b7ddff}
+#reels #nxReelsFeed .nx-reel-actions>button span,
+.nx-profile-video-viewer .nx-profile-video-actions>button span{
+ display:block!important;
+ margin:0!important;
+ padding:0!important;
+ line-height:1.15!important;
+ font-size:11px!important;
+ font-weight:800!important;
+ color:inherit!important;
+}
+#reels #nxReelsFeed .nx-reel-actions>button.liked,
+.nx-profile-video-viewer .nx-profile-video-actions>button.liked{
+ background:linear-gradient(155deg,rgba(99,32,84,.92),rgba(40,17,52,.93))!important;
+ border-color:rgba(255,114,180,.7)!important;
+ color:#ffc3dc!important;
+}
+#reels #nxReelsFeed .nx-reel-actions>button.liked svg,
+.nx-profile-video-viewer .nx-profile-video-actions>button.liked svg{
+ stroke:#ff82bc!important;
+ fill:rgba(255,99,163,.38)!important;
+}
+#reels #nxReelsFeed .nx-reel-actions>button:focus-visible,
+.nx-profile-video-viewer .nx-profile-video-actions>button:focus-visible{
+ outline:2px solid #c993ff!important;
+ outline-offset:3px!important;
+}
+@media(hover:hover){
+ #reels #nxReelsFeed .nx-reel-actions>button:hover,
+ .nx-profile-video-viewer .nx-profile-video-actions>button:hover{
+  transform:translateY(-2px)!important;
+  border-color:rgba(211,164,255,.78)!important;
+ }
+}
+@media(max-width:480px){
+ #reels #nxReelsFeed .nx-reel-actions,
+ .nx-profile-video-viewer .nx-profile-video-actions{gap:9px!important}
+ #reels #nxReelsFeed .nx-reel-actions>button,
+ .nx-profile-video-viewer .nx-profile-video-actions>button{
+  width:57px!important;min-width:57px!important;
+  min-height:59px!important;
+  padding:7px 4px!important;border-radius:17px!important;
+ }
+ #reels #nxReelsFeed .nx-reel-actions>button svg,
+ .nx-profile-video-viewer .nx-profile-video-actions>button svg.nx-reel-branded-icon{
+  width:24px!important;height:24px!important;flex-basis:24px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #reels #nxReelsFeed .nx-reel-actions>button,
+ .nx-profile-video-viewer .nx-profile-video-actions>button{transition:none!important}
+}
