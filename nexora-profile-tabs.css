@@ -91,3 +91,53 @@
 @media(prefers-reduced-motion:reduce){
   #profile .nx-profile-content>.nx-profile-tabs>button{transition:none!important}
 }
+
+/* Mobile tab correction: remove legacy generated icons; SVG is the only icon. */
+#profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]::before,
+#profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]::after{
+  content:none!important;
+  display:none!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab] .nx-profile-tab-icon{
+  position:relative!important;
+  display:grid!important;
+  flex-shrink:0!important;
+  font-size:0!important;
+  line-height:0!important;
+}
+#profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab] .nx-profile-tab-icon svg{
+  display:block!important;
+  position:static!important;
+  transform:none!important;
+  filter:none!important;
+}
+@media(max-width:720px){
+ #profile .nx-profile-content>.nx-profile-tabs{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:5px!important;
+  overflow:hidden!important;
+ }
+ #profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  min-height:69px!important;
+  padding:8px 3px!important;
+  line-height:1.15!important;
+  font-size:clamp(10px,2.55vw,12px)!important;
+ }
+ #profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab] .nx-profile-tab-icon{
+  width:25px!important;height:25px!important;min-width:25px!important;flex-basis:25px!important;
+ }
+ #profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab] .nx-profile-tab-icon svg{
+  width:20px!important;height:20px!important;
+ }
+ #profile .nx-profile-content>.nx-profile-tabs>button[data-profile-tab]>span:last-child{
+  width:100%!important;min-width:0!important;
+  overflow-wrap:normal!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:inherit!important;text-align:center!important;
+ }
+}
