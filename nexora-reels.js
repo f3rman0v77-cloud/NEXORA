@@ -93,6 +93,34 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
   else feed.scrollTop=0;
  }
+ // Long-press to pause; release to resume. Swiping does not pause playback.
+ const reelHold=new Map();
+ feed.addEventListener('pointerdown',event=>{
+  if(event.target.closest('button'))return;
+  const video=event.target.closest('video');
+  if(!video||event.button!==0||!video.closest('.nx-reel'))return;
+  const key=event.pointerId;
+  const state={video,x:event.clientX,y:event.clientY,paused:false,timer:null};
+  state.timer=setTimeout(()=>{
+   if(video.isConnected&&!video.paused&&!sheet.open){video.pause();state.paused=true;}
+  },240);
+  reelHold.set(key,state);
+ },{passive:true});
+ feed.addEventListener('pointermove',event=>{
+  const state=reelHold.get(event.pointerId);if(!state)return;
+  if(Math.abs(event.clientX-state.x)>12||Math.abs(event.clientY-state.y)>12){
+   clearTimeout(state.timer);
+   if(state.paused&&state.video.isConnected&&!sheet.open&&visible())state.video.play().catch(()=>{});
+   reelHold.delete(event.pointerId);
+  }
+ },{passive:true});
+ const endReelHold=event=>{
+  const state=reelHold.get(event.pointerId);if(!state)return;
+  clearTimeout(state.timer);reelHold.delete(event.pointerId);
+  if(state.paused&&state.video.isConnected&&!sheet.open&&visible())state.video.play().catch(()=>{});
+ };
+ feed.addEventListener('pointerup',endReelHold,{passive:true});
+ feed.addEventListener('pointercancel',endReelHold,{passive:true});
  // Double-tap on global Reels likes the same post without toggling it off.
  let lastVideoTap={id:'',at:0};
  feed.addEventListener('click',e=>{if(e.target.closest('button'))return;const v=e.target.closest('video');if(!v)return;const card=v.closest('.nx-reel'),id=card?.dataset.postId,now=Date.now();if(lastVideoTap.id===id&&now-lastVideoTap.at<330){lastVideoTap={id:'',at:0};if(!myLiked.has(id))card.querySelector('[data-like]')?.click();const h=document.createElement('span');h.className='nx-reel-tap-heart';h.textContent='♥';card.append(h);setTimeout(()=>h.remove(),700);}else lastVideoTap={id,at:now};},true);
@@ -100,7 +128,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function resume(){if(!visible()||sheet.open)return;const rootRect=feed.getBoundingClientRect();const cards=[...feed.querySelectorAll('.nx-reel')];const card=cards.find(c=>Math.abs(c.getBoundingClientRect().top-rootRect.top)<70);const v=card?.querySelector('video');if(v){singleVideo(v);v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}}
  feed.addEventListener('click',async e=>{
   const b=e.target.closest('button');
-  if(!b){const v=e.target.closest('video');if(v){if(v.paused){singleVideo(v);v.muted=false;v.play().catch(()=>{});}else v.pause();}return;}
+  if(!b){return; /* One tap never pauses a Reels video. */}
   try{
    if(b.dataset.profile){stop();window.nexoraOpenProfile?.(b.dataset.profile);return;}
    if(b.dataset.like){const id=b.dataset.like;b.disabled=true;
@@ -204,9 +232,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(location.hash==='#reels'||location.hash==='#nxMenu')setTimeout(()=>document.querySelector('.main-nav [data-page="'+location.hash.slice(1)+'"]')?.click(),180);
  window.nexoraOpenReelComments=async postId=>{commentPost=postId;replyParent=null;$('nxReelsReplyContext').hidden=true;stop();if(!sheet.open)sheet.showModal();await loadComments();};
  window.nexoraOpenReel=postId=>{
+  if(!postId)return;
+  const url=new URL(location.href);
+  url.searchParams.set('reel',postId);
+  url.hash='reels';
+  history.replaceState(null,'',url.pathname+url.search+url.hash);
   document.querySelector('.main-nav [data-page="reels"]')?.click();
-  history.replaceState(null,'',location.pathname+'?reel='+encodeURIComponent(postId)+'#reels');
-  if(reels.some(p=>p.id===postId)){const card=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===postId);card?.scrollIntoView({block:'nearest'});}
-  else setTimeout(loadReels,0);
+  if(reels.some(p=>p.id===postId)){
+   const card=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===postId);
+   card?.scrollIntoView({block:'nearest'});
+  }
+  if(!busy)setTimeout(loadReels,0);
  };
 });
