@@ -2196,7 +2196,7 @@ themeToggle?.addEventListener("click", () => {
                 meta.append(badge);
             }
             button.append(chatAvatar(person), details, meta);
-            button.addEventListener("click", () => openChat(person));
+            button.addEventListener("click", () => { void openChat(person); });
             box.append(button);
         });
     }
@@ -2407,37 +2407,56 @@ themeToggle?.addEventListener("click", () => {
             }
         } catch (error) { console.error("Read receipt error:", error); }
     }
+    // Open a selected DM immediately, before waiting for Supabase.
+    // Both the conversation list and the + user picker use this same route.
+    let nxChatOpenSequence = 0;
     async function openChat(person) {
-        const me = await chatGetMe();
-        if (!me) return showToast("Hesaba yenidən daxil ol.");
-        if(nxIsBlocked(person.id))return showToast("Bu istifadəçi əlçatan deyil.");
-        chatState.active = person;
-        nxBlockedNotice.hidden = true;
-        selectedChat = person;
-        document.dispatchEvent(new CustomEvent('nexora:direct-selected',{detail:{userId:person.id,name:chatName(person)}}));
-        chatState.thread = [];
-        const details = document.createElement("span");
-        const name = document.createElement("strong");
-        name.textContent = chatName(person);
-        const handle = document.createElement("small");
-        handle.textContent = "@" + (person.username || "");
-        details.append(name, handle);
-        chatEl.title.replaceChildren(chatAvatar(person), details);
-        chatEl.title.dataset.username = person.username || "";
-        chatEl.layout.classList.add("in-chat");
-        chatEl.messages.innerHTML = '<div class="empty-state">Yüklənir...</div>';
-        drawContacts();
+        if (!person?.id) return showToast("İstifadəçi seçilmədi.");
+        const sequence = ++nxChatOpenSequence;
+        const showSelected = () => {
+            chatState.active = person;
+            selectedChat = person;
+            nxBlockedNotice.hidden = true;
+            const details = document.createElement("span");
+            const name = document.createElement("strong");
+            name.textContent = chatName(person);
+            const handle = document.createElement("small");
+            handle.textContent = "@" + (person.username || "");
+            details.append(name, handle);
+            chatEl.title.replaceChildren(chatAvatar(person), details);
+            chatEl.title.dataset.username = person.username || "";
+            chatEl.picker.hidden = true;
+            chatEl.layout.classList.add("in-chat");
+            chatEl.messages.innerHTML = '<div class="empty-state">Yüklənir...</div>';
+            drawContacts();
+        };
+        showSelected();
         try {
+            const me = await chatGetMe();
+            if (sequence !== nxChatOpenSequence) return;
+            if (!me) {
+                chatEl.messages.innerHTML = '<div class="empty-state">Hesaba yenidən daxil ol.</div>';
+                return showToast("Hesaba yenidən daxil ol.");
+            }
+            if (nxIsBlocked(person.id)) {
+                chatEl.layout.classList.remove("in-chat");
+                return showToast("Bu istifadəçi əlçatan deyil.");
+            }
+            // chatGetMe may reset the UI after a session change; preserve selection.
+            if (chatState.active?.id !== person.id || !chatEl.layout.classList.contains("in-chat")) showSelected();
+            document.dispatchEvent(new CustomEvent('nexora:direct-selected',{detail:{userId:person.id,name:chatName(person)}}));
+            chatState.thread = [];
             const thread = await chatLoadThread(person.id);
-            if (chatState.active?.id !== person.id) return;
+            if (sequence !== nxChatOpenSequence || chatState.active?.id !== person.id) return;
             chatState.thread = thread;
+            renderChat(true);
+            chatMarkRead(person.id);
         } catch (error) {
-            console.error("Thread error:", error);
-            showToast("Mesajlar yüklənmədi.");
+            if (sequence !== nxChatOpenSequence) return;
+            console.error("Open direct chat:",error);
+            chatEl.messages.innerHTML = '<div class="empty-state">Mesajlar yüklənmədi. Yenidən cəhd et.</div>';
+            showToast("Söhbət açıla bilmədi. Yenidən cəhd et.");
         }
-        renderChat(true);
-        chatMarkRead(person.id);
-        
     }
 
     document.addEventListener("nexora:open-direct-chat", async event => {
@@ -2476,7 +2495,7 @@ themeToggle?.addEventListener("click", () => {
             handle.textContent = "@" + (person.username || "");
             details.append(name, handle);
             button.append(chatAvatar(person), details);
-            button.addEventListener("click", () => { closePicker(); openChat(person); });
+            button.addEventListener("click", () => { closePicker(); void openChat(person); });
             chatEl.pickerList.append(button);
         });
     }
