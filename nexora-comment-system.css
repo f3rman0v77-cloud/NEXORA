@@ -227,3 +227,64 @@
 .post-card .comments-list .comment-item>.comment-item.comment-reply{
  margin-top:8px!important;
 }
+
+/* Shared NEXORA comment icon system — crisp, single-sized SVG icons. */
+.post-card .comments-list .comment-controls button,
+.nx-reels-comments-dialog .nx-reels-comment-actions button{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:6px!important;
+ vertical-align:middle!important;
+ line-height:1.2!important;
+}
+.post-card .comments-list .comment-controls button svg,
+.nx-reels-comments-dialog .nx-reels-comment-actions .nx-comment-mini-icon{
+ display:block!important;
+ position:static!important;
+ width:17px!important;
+ height:17px!important;
+ min-width:17px!important;
+ flex:0 0 17px!important;
+ margin:0!important;
+ transform:none!important;
+ fill:none;
+ stroke:currentColor;
+}
+.post-card .comments-list .comment-like-heart{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:18px!important;
+ height:18px!important;
+ font-size:0!important;
+ line-height:0!important;
+}
+.post-card .comments-list .comment-like-heart svg{
+ width:18px!important;height:18px!important;
+ display:block!important;
+}
+.post-card .comments-list .comment-like-button.liked .comment-like-heart svg{
+ fill:rgba(235,112,157,.28)!important;
+ stroke:#eb709d!important;
+}
+.post-card .comments-list .comment-like-count{
+ font-size:11px!important;
+ font-weight:750!important;
+ line-height:1!important;
+}
+.post-card .comments-list .comment-controls button::before,
+.nx-reels-comments-dialog .nx-reels-comment-actions button::before{
+ content:none!important;
+ display:none!important;
+}
+.nx-reels-comments-dialog .nx-reels-comment-actions button{
+ padding:6px 9px!important;
+ border-radius:10px!important;
+}
+@media(max-width:480px){
+ .post-card .comments-list .comment-controls button,
+ .nx-reels-comments-dialog .nx-reels-comment-actions button{
+  gap:5px!important;padding:5px 7px!important;
+ }
+}
