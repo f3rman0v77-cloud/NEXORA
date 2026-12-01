@@ -552,16 +552,27 @@ themeToggle?.addEventListener("click", () => {
             media.addEventListener("contextmenu", event => event.preventDefault());
             media.draggable = false;
             if(media.tagName==="VIDEO"){
-                media.setAttribute("aria-label","Reels-də bu videoya bax");
-                media.style.cursor="pointer";
-                // Open this exact shared video on a normal tap; hold pauses a playing preview.
+                media.muted=true;media.defaultMuted=true;media.loop=true;
+                media.autoplay=true;media.playsInline=true;
+                media.setAttribute("webkit-playsinline","");
+                media.setAttribute("controlslist","nodownload noplaybackrate nofullscreen");
+                media.setAttribute("disablepictureinpicture","");
+                media.setAttribute("disableremoteplayback","");
+                media.preload="metadata";
+                const frame=document.createElement("div");
+                frame.className="nx-post-video-frame";
+                const surface=document.createElement("div");
+                surface.className="nx-post-video-hit";
+                surface.setAttribute("role","button");
+                surface.setAttribute("tabindex","0");
+                surface.setAttribute("aria-label","Videonu Reels-də aç");
                 let holdTimer=null,holding=false,pausedByHold=false,x0=0,y0=0;
                 const stopHold=()=>{
                     if(holdTimer!==null)clearTimeout(holdTimer);
                     holdTimer=null;
                     if(pausedByHold){pausedByHold=false;if(media.isConnected)media.play().catch(()=>{});}
                 };
-                media.addEventListener("pointerdown",event=>{
+                surface.addEventListener("pointerdown",event=>{
                     if(event.button!==0)return;
                     holding=false;pausedByHold=false;x0=event.clientX;y0=event.clientY;
                     holdTimer=setTimeout(()=>{
@@ -569,18 +580,24 @@ themeToggle?.addEventListener("click", () => {
                         if(!media.paused){media.pause();pausedByHold=true;}
                     },240);
                 },{passive:true});
-                media.addEventListener("pointermove",event=>{
+                surface.addEventListener("pointermove",event=>{
                     if(Math.abs(event.clientX-x0)>12||Math.abs(event.clientY-y0)>12)stopHold();
                 },{passive:true});
-                media.addEventListener("pointerup",stopHold,{passive:true});
-                media.addEventListener("pointercancel",stopHold,{passive:true});
-                media.addEventListener("click",event=>{
-                    event.stopPropagation();
+                surface.addEventListener("pointerup",stopHold,{passive:true});
+                surface.addEventListener("pointercancel",stopHold,{passive:true});
+                surface.addEventListener("contextmenu",event=>event.preventDefault());
+                surface.addEventListener("dragstart",event=>event.preventDefault());
+                const openReel=()=>{
                     if(holding){holding=false;return;}
                     if(postData.id)window.nexoraOpenReel?.(String(postData.id));
+                };
+                surface.addEventListener("click",event=>{event.stopPropagation();openReel();});
+                surface.addEventListener("keydown",event=>{
+                    if(event.key==="Enter"||event.key===" "){event.preventDefault();openReel();}
                 });
-            }
-            post.append(media);
+                frame.append(media,surface);
+                post.append(frame);
+            }else post.append(media);
         }
         const actions = document.createElement("div");
         actions.className = "post-actions";
