@@ -176,3 +176,23 @@
 #nxCallDialog[data-mode="video"] .nx-call-videos video.nx-remote-video{
   transform:none!important;
 }
+
+/* Immersive NEXORA video calls: tap the video to hide/reveal all call chrome. */
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden .nx-call-brand,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden #nxCallTitle,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden #nxCallStatus,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden #nxCallDuration,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden #nxCallDeviceNote,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden .nx-call-media-badges,
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden .nx-call-buttons{
+ display:none!important;
+}
+#nxCallDialog[data-mode="video"].nx-call-ui-hidden .nx-call-videos{
+ cursor:pointer;
+}
+#nxCallDialog[data-mode="video"] .nx-call-videos{
+ touch-action:manipulation;
+}
+#nxCallDialog #nxCallSpeaker .nx-call-control-icon{
+ color:#cfaaff;
+}
