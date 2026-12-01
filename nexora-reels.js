@@ -4,6 +4,13 @@ document.addEventListener('DOMContentLoaded',()=>{
  const $=id=>document.getElementById(id), sb=()=>window.nexoraSupabase;
  const feed=$('nxReelsFeed'),sheet=$('nxReelsCommentsDialog');
  if(!feed||!sheet)return;
+ if(!document.getElementById('nxMobileReelsProgress')){
+  const timeline=document.createElement('div');
+  timeline.id='nxMobileReelsProgress';
+  timeline.setAttribute('aria-hidden','true');
+  timeline.innerHTML='<span></span>';
+  document.body.append(timeline);
+ }
  const icon=body=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
  const heart=icon('<path d="M12 20.8 4.1 13.1C.9 10 .9 5.6 4 3.7c2.4-1.5 5.4-.7 8 2 2.6-2.7 5.6-3.5 8-2 3.1 1.9 3.1 6.3-.1 9.4L12 20.8Z"/><path d="M8 6.9c-1.2-.3-2.2.2-2.9 1.3" opacity=".5"/>');
  const commentIcon=icon('<path d="M12 3.3c5.3 0 9 3.4 9 8.2 0 4.8-3.8 8.2-9 8.2-1.4 0-2.9-.3-4.2-.9L3 20.3l1.5-4.5A8 8 0 0 1 3 11.5c0-4.8 3.7-8.2 9-8.2Z"/><path d="M8 11.5h8M8.5 14.5h5" opacity=".7"/>');
@@ -66,6 +73,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  function render(requested){
   if(activeReelScrollHandler)feed.removeEventListener('scroll',activeReelScrollHandler);
   observer?.disconnect();stop();
+  const mobileProgress=document.getElementById('nxMobileReelsProgress');
+  if(mobileProgress)mobileProgress.firstElementChild.style.width='0%';
   feed.innerHTML=reels.map((p,i)=>{
    const u=p.profile,isOwn=p.user_id===me;
    return '<article class="nx-reel" data-post-id="'+esc(p.id)+'" role="article" aria-label="Video '+(i+1)+'">'+
@@ -151,7 +160,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  // Double-tap on global Reels likes the same post without toggling it off.
  let lastVideoTap={id:'',at:0};
  feed.addEventListener('click',e=>{if(e.target.closest('button'))return;const v=e.target.closest('.nx-reel-hit-zone')?.closest('.nx-reel')?.querySelector('video')||e.target.closest('video');if(!v)return;const card=v.closest('.nx-reel'),id=card?.dataset.postId,now=Date.now();if(lastVideoTap.id===id&&now-lastVideoTap.at<330){lastVideoTap={id:'',at:0};if(!myLiked.has(id))card.querySelector('[data-like]')?.click();const h=document.createElement('span');h.className='nx-reel-tap-heart';h.textContent='♥';card.append(h);setTimeout(()=>h.remove(),700);}else lastVideoTap={id,at:now};},true);
- feed.addEventListener('timeupdate',e=>{const v=e.target;if(!(v instanceof HTMLVideoElement)||!v.duration)return;const progress=v.closest('.nx-reel')?.querySelector('.nx-reel-progress span');if(progress)progress.style.width=(100*v.currentTime/v.duration)+'%';},true);
+ feed.addEventListener('timeupdate',e=>{
+  const v=e.target;if(!(v instanceof HTMLVideoElement)||!Number.isFinite(v.duration)||v.duration<=0)return;
+  const card=v.closest('.nx-reel');
+  const percent=Math.min(100,Math.max(0,100*v.currentTime/v.duration));
+  const progress=card?.querySelector('.nx-reel-progress span');
+  if(progress)progress.style.width=percent+'%';
+  if(card?.classList.contains('nx-reel-current')){
+   const bar=document.getElementById('nxMobileReelsProgress');
+   if(bar?.firstElementChild)bar.firstElementChild.style.width=percent+'%';
+  }
+ },true);
  function resume(){if(!visible()||sheet.open)return;const rootRect=feed.getBoundingClientRect();const cards=[...feed.querySelectorAll('.nx-reel')];const card=cards.find(c=>Math.abs(c.getBoundingClientRect().top-rootRect.top)<70);const v=card?.querySelector('video');if(v){singleVideo(v);v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}}
  feed.addEventListener('click',async e=>{
   const b=e.target.closest('button');
