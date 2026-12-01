@@ -171,10 +171,11 @@
  .nx-call-header-action .nx-call-svg{width:21px;height:21px}
 }
 
-/* Correct front-camera preview orientation; never mirror the remote participant. */
+/* WhatsApp-style self preview and corrected remote camera orientation.
+   Flip only video presentation; WebRTC media tracks stay unchanged. */
 #nxCallDialog[data-mode="video"] .nx-call-videos video.nx-local-video{
   transform:scaleX(-1)!important;
 }
 #nxCallDialog[data-mode="video"] .nx-call-videos video.nx-remote-video{
-  transform:none!important;
+  transform:scaleX(-1)!important;
 }
