@@ -570,7 +570,8 @@ themeToggle?.addEventListener("click", () => {
                 const stopHold=()=>{
                     if(holdTimer!==null)clearTimeout(holdTimer);
                     holdTimer=null;
-                    if(pausedByHold){pausedByHold=false;delete media.dataset.nxHeld;if(media.isConnected)media.play().catch(()=>{});}
+                    delete media.dataset.nxHeld;
+                    if(pausedByHold){pausedByHold=false;if(media.isConnected)media.play().catch(()=>{});}
                 };
                 surface.addEventListener("pointerdown",event=>{
                     if(event.button!==0)return;
