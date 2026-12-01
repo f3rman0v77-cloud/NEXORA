@@ -604,7 +604,7 @@ themeToggle?.addEventListener("click", () => {
         button.setAttribute("aria-pressed", String(liked));
         button.dataset.count = String(count);
         button.replaceChildren();
-        const heart = document.createElement("span"); heart.className = "comment-like-heart"; heart.textContent = liked ? "♥" : "♡";
+        const heart = document.createElement("span"); heart.className = "comment-like-heart"; heart.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
         const num = document.createElement("span"); num.className = "comment-like-count"; num.textContent = String(count);
         button.append(heart, num);
     }
@@ -641,7 +641,7 @@ themeToggle?.addEventListener("click", () => {
         commentText.textContent = comment.text || "";
         line.append(authorName, commentText);
         const controls = document.createElement("div"); controls.className = "comment-controls";
-        const reply = document.createElement("button"); reply.type = "button"; reply.className = "comment-reply-button"; reply.textContent = "Cavabla";
+        const reply = document.createElement("button"); reply.type = "button"; reply.className = "comment-reply-button"; reply.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 10-5 4 5 4"/><path d="M4 14h10a6 6 0 0 0 6-6"/></svg><span>Cavabla</span>';
         const like = document.createElement("button"); like.type = "button"; like.className = "comment-like-button";
         like.setAttribute("aria-label", "Şərhi bəyən");
         nxSetCommentLikeUI(like, Boolean(comment.likedByMe), Number(comment.likes) || 0);
