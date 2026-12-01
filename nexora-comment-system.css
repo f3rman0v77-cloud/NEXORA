@@ -288,3 +288,23 @@
   gap:5px!important;padding:5px 7px!important;
  }
 }
+
+/* Each comment avatar displays the actual account photo, not a generic N glyph. */
+.post-card .comments-list .comment-item>.nx-comment-avatar{
+ overflow:hidden!important;
+ padding:0!important;
+ aspect-ratio:1;
+ flex-shrink:0;
+ text-transform:uppercase;
+}
+.post-card .comments-list .comment-item>.nx-comment-avatar img{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ border:0!important;
+ border-radius:inherit!important;
+ object-fit:cover!important;
+ object-position:center!important;
+}
