@@ -588,13 +588,44 @@ themeToggle?.addEventListener("click", () => {
                 surface.addEventListener("pointercancel",stopHold,{passive:true});
                 surface.addEventListener("contextmenu",event=>event.preventDefault());
                 surface.addEventListener("dragstart",event=>event.preventDefault());
+                // Delay single-tap navigation so a double tap can like the post in place.
+                let pendingOpen=null,lastTapAt=0,lastTapX=0,lastTapY=0;
+                const cancelOpen=()=>{if(pendingOpen!==null){clearTimeout(pendingOpen);pendingOpen=null;}};
                 const openReel=()=>{
-                    if(holding||moved){holding=false;moved=false;return;}
-                    if(postData.id)window.nexoraOpenReel?.(String(postData.id));
+                    if(postData.id&&surface.isConnected)window.nexoraOpenReel?.(String(postData.id));
                 };
-                surface.addEventListener("click",event=>{event.stopPropagation();openReel();});
+                const likeOnDoubleTap=()=>{
+                    const like=post.querySelector(".like-button");
+                    if(like&&!like.disabled&&!like.classList.contains("liked"))like.click();
+                    const flash=document.createElement("span");
+                    flash.className="nx-post-double-heart";
+                    flash.textContent="♥";
+                    post.append(flash);
+                    setTimeout(()=>flash.remove(),700);
+                };
+                surface.addEventListener("pointermove",event=>{
+                    if(Math.abs(event.clientX-x0)>12||Math.abs(event.clientY-y0)>12)cancelOpen();
+                },{passive:true});
+                surface.addEventListener("pointercancel",cancelOpen,{passive:true});
+                surface.addEventListener("click",event=>{
+                    event.stopPropagation();
+                    if(holding||moved){holding=false;moved=false;cancelOpen();return;}
+                    const now=Date.now();
+                    const closeEnough=Math.abs(event.clientX-lastTapX)<35&&Math.abs(event.clientY-lastTapY)<35;
+                    if(pendingOpen!==null&&now-lastTapAt<360&&closeEnough){
+                        cancelOpen();
+                        lastTapAt=0;
+                        likeOnDoubleTap();
+                        return;
+                    }
+                    cancelOpen();
+                    lastTapAt=now;lastTapX=event.clientX;lastTapY=event.clientY;
+                    pendingOpen=setTimeout(()=>{pendingOpen=null;openReel();},365);
+                });
                 surface.addEventListener("keydown",event=>{
-                    if(event.key==="Enter"||event.key===" "){event.preventDefault();openReel();}
+                    if(event.key==="Enter"||event.key===" "){
+                        event.preventDefault();cancelOpen();openReel();
+                    }
                 });
                 frame.append(media,surface);
                 post.append(frame);
