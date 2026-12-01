@@ -564,7 +564,7 @@ themeToggle?.addEventListener("click", () => {
         post.append(actions);
         const comments = document.createElement("div");
         comments.className = "comments";
-        comments.innerHTML = '<button type="button" class="comments-backdrop" aria-label="Şərhləri bağla"></button><section class="comments-sheet" role="dialog" aria-modal="true" aria-label="Paylaşım şərhləri"><div class="comments-sheet-handle"></div><header class="comments-sheet-header"><strong>Şərhlər</strong><button type="button" class="comments-sheet-close" aria-label="Bağla">×</button></header><div class="comments-list"></div><form class="comment-form"><input type="text" placeholder="Şərh əlavə et..." maxlength="200"><button type="submit">Paylaş</button></form></section>';
+        comments.innerHTML = '<button type="button" class="comments-backdrop" aria-label="Şərhləri bağla"></button><section class="comments-sheet" role="dialog" aria-modal="true" aria-label="Paylaşım şərhləri"><div class="comments-sheet-handle" aria-hidden="true"></div><header class="comments-sheet-header"><div class="nx-comments-heading"><small>NEXORA · İCMA</small><strong>Şərhlər</strong></div><button type="button" class="comments-sheet-close" aria-label="Bağla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="comments-list"></div><form class="comment-form"><input type="text" aria-label="Şərh yaz" placeholder="Fikrini paylaş..." maxlength="200"><button type="submit" aria-label="Şərhi göndər"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m4 11 16-7-5.2 16-3.5-6-7.3-3Z"/><path d="m11.3 14 8.7-10"/></svg><span>Göndər</span></button></form></section>';
         const savedComments = Array.isArray(postData.comments) ? postData.comments : [];
         const list = $(".comments-list", comments);
         const nodes = new Map(savedComments.map(comment => [String(comment.id), makeCommentItem(comment)]));
@@ -629,6 +629,11 @@ themeToggle?.addEventListener("click", () => {
         const item = document.createElement("div");
         item.className = `comment-item${comment.parentId ? " comment-reply" : ""}`;
         item.dataset.commentId = comment.id || "";
+        const avatar = document.createElement("span");
+        avatar.className = "nx-comment-avatar";
+        avatar.setAttribute("aria-hidden","true");
+        avatar.textContent = String(comment.name || comment.username || "N").trim().slice(0,1).toLocaleUpperCase("az-AZ");
+        item.append(avatar);
         const line = document.createElement("p");
         const authorName = document.createElement("strong");
         authorName.textContent = `${comment.name || comment.username || "İstifadəçi"}: `;
