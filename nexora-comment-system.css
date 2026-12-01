@@ -218,3 +218,12 @@
 @media(prefers-reduced-motion:reduce){
  .post-card .comments-sheet,.post-card .comment-form button{transition:none!important}
 }
+
+/* Nested reply cards occupy the entire reply column, never an implicit 35px grid track. */
+.post-card .comments-list .comment-item>.comment-item{
+ grid-column:1/-1!important;grid-row:auto!important;
+ width:auto!important;max-width:100%!important;
+}
+.post-card .comments-list .comment-item>.comment-item.comment-reply{
+ margin-top:8px!important;
+}
