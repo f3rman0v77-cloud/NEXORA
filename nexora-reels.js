@@ -166,8 +166,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const replyReference=parent?'<div class="nx-reels-reply-reference"><span>↳ @'+esc(parentUser)+' cavab</span><span class="nx-reels-reply-quote">'+esc(String(parent.body||'').slice(0,130))+'</span></div>':'';
     const html='<article class="nx-reels-comment'+(parent?' nx-reels-reply':'')+'" data-comment-id="'+esc(id)+'" style="--nx-reply-depth:'+Math.min(depth,2)+'">'+
      '<div class="nx-reels-comment-meta"><strong>@'+esc(usernames.get(c.user_id)||'istifadəçi')+'</strong><small>'+new Date(c.created_at).toLocaleString('az-AZ')+'</small></div>'+
-     replyReference+'<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'" data-parent-body="'+esc(String(c.body||'').slice(0,120))+'">Cavab ver</button>'+
-     (c.user_id===me?'<button type="button" data-comment-delete="'+esc(id)+'">Sil</button>':'')+'</div></article>';
+     replyReference+'<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'" data-parent-body="'+esc(String(c.body||'').slice(0,120))+'"><svg class="nx-comment-mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 10-5 4 5 4"/><path d="M4 14h10a6 6 0 0 0 6-6"/></svg><span>Cavabla</span></button>'+
+     (c.user_id===me?'<button type="button" data-comment-delete="'+esc(id)+'"><svg class="nx-comment-mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg><span>Sil</span></button>':'')+'</div></article>';
     return html+(children.get(id)||[]).map(reply=>renderComment(reply,depth+1)).join('');
    };
    const grouped=roots.map(c=>renderComment(c)).join('')+rows.filter(c=>!rendered.has(String(c.id))).map(c=>renderComment(c)).join('');
