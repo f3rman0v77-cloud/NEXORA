@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const trash=icon('<path d="M4 7h16M10 3h4M7 7l1 14h8l1-14M10 11v6m4-6v6"/>');
  const volume=icon('<path d="M4 9h4.2L13 5v14l-4.8-4H4V9Z"/><path d="M16.3 9a4.2 4.2 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path d="M4 9v6"/>');
  let me='',reels=[],myLiked=new Set(),following=new Set(),pending=new Set(),observer=null,busy=false;
- let commentPost=null,replyParent=null,loadingComments=false,loadSequence=0,activeVideoId=null;
+ let commentPost=null,replyParent=null,loadingComments=false,loadSequence=0,activeVideoId=null,activeReelScrollHandler=null;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const notice=msg=>{const toast=$('toast');if(toast){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),4200);}else window.nexoraAlert?.(msg);};
  const fail=result=>{if(result.error)throw result.error;return result.data||[];};
@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   finally{busy=false;}
  }
  function render(requested){
+  if(activeReelScrollHandler)feed.removeEventListener('scroll',activeReelScrollHandler);
   observer?.disconnect();stop();
   feed.innerHTML=reels.map((p,i)=>{
    const u=p.profile,isOwn=p.user_id===me;
@@ -112,7 +113,8 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(v){v.addEventListener('contextmenu',event=>event.preventDefault());v.addEventListener('dragstart',event=>event.preventDefault());}
    observer.observe(card);
   });
-  feed.addEventListener('scroll',updateCurrent,{passive:true});
+  activeReelScrollHandler=updateCurrent;
+  feed.addEventListener('scroll',activeReelScrollHandler,{passive:true});
   requestAnimationFrame(updateCurrent);
   if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
   else feed.scrollTop=0;
