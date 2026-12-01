@@ -5,11 +5,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  const feed=$('nxReelsFeed'),sheet=$('nxReelsCommentsDialog');
  if(!feed||!sheet)return;
  const icon=body=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
- const heart=icon('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>');
- const commentIcon=icon('<path d="M21 11.5a8.6 8.6 0 0 1-8.6 8.5 9 9 0 0 1-4-.9L3 21l1.7-5.1a8.5 8.5 0 1 1 16.3-4.4Z"/>');
- const share=icon('<path d="m5 12 14-8-4 16-3.4-6.7L5 12Z"/><path d="m12 13 7-9"/>');
+ const heart=icon('<path d="M12 20.8 4.1 13.1C.9 10 .9 5.6 4 3.7c2.4-1.5 5.4-.7 8 2 2.6-2.7 5.6-3.5 8-2 3.1 1.9 3.1 6.3-.1 9.4L12 20.8Z"/><path d="M8 6.9c-1.2-.3-2.2.2-2.9 1.3" opacity=".5"/>');
+ const commentIcon=icon('<path d="M12 3.3c5.3 0 9 3.4 9 8.2 0 4.8-3.8 8.2-9 8.2-1.4 0-2.9-.3-4.2-.9L3 20.3l1.5-4.5A8 8 0 0 1 3 11.5c0-4.8 3.7-8.2 9-8.2Z"/><path d="M8 11.5h8M8.5 14.5h5" opacity=".7"/>');
+ const share=icon('<path d="M3.5 10.5 20.5 3l-5 18-4.4-7.3-7.6-3.2Z"/><path d="M11.1 13.7 20.5 3"/>');
  const trash=icon('<path d="M4 7h16M10 3h4M7 7l1 14h8l1-14M10 11v6m4-6v6"/>');
- const volume=icon('<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>');
+ const volume=icon('<path d="M4 9h4.2L13 5v14l-4.8-4H4V9Z"/><path d="M16.3 9a4.2 4.2 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path d="M4 9v6"/>');
  let me='',reels=[],myLiked=new Set(),following=new Set(),pending=new Set(),observer=null,busy=false;
  let commentPost=null,replyParent=null,loadingComments=false,loadSequence=0,activeVideoId=null;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
