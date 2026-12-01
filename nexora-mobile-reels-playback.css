@@ -1,0 +1,66 @@
+/* NEXORA mobile edge-to-edge navigation + visible Reels timeline. */
+@media(max-width:800px){
+ html{min-height:100%;background:var(--bg,#0c0a15)!important}
+ body{margin:0!important;min-height:100dvh}
+ body .layout>.sidebar,
+ body .layout .sidebar{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;max-width:100%!important;
+  margin:0!important;
+  padding:3px 4px max(3px,env(safe-area-inset-bottom,0px))!important;
+  height:calc(65px + env(safe-area-inset-bottom,0px))!important;
+  min-height:65px!important;
+  box-sizing:border-box!important;
+  border-radius:0!important;
+  border-left:0!important;border-right:0!important;border-bottom:0!important;
+  background:var(--surface,#151120)!important;
+  box-shadow:0 -6px 28px rgba(5,3,17,.23)!important;
+  transform:none!important;
+  z-index:80!important;
+ }
+ body .layout>.sidebar .main-nav{
+  height:58px!important;
+  min-height:58px!important;
+  margin:0!important;padding:0!important;
+  border-radius:0!important;
+ }
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-progress{
+  position:absolute!important;
+  display:block!important;
+  left:0!important;right:0!important;
+  bottom:calc(65px + env(safe-area-inset-bottom,0px))!important;
+  width:100%!important;
+  height:4px!important;
+  background:rgba(255,255,255,.29)!important;
+  border-radius:0!important;
+  z-index:12!important;
+  visibility:visible!important;
+  opacity:1!important;
+ }
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-progress span{
+  display:block!important;height:100%!important;
+  background:linear-gradient(90deg,#8641f6,#ca87ff)!important;
+  box-shadow:0 0 9px rgba(173,93,255,.7)!important;
+  transition:width .1s linear;
+ }
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-actions{
+  bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+ }
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-info{
+  bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
+/* Profile-owned videos use their own full screen overlay, not the mobile navigation. */
+.nx-profile-video-viewer .nx-reel-progress{
+ position:absolute!important;bottom:0!important;left:0!important;right:0!important;
+ width:100%!important;height:4px!important;
+ background:rgba(255,255,255,.26)!important;
+ z-index:8!important;pointer-events:none!important;
+}
+.nx-profile-video-viewer .nx-reel-progress span{
+ display:block!important;height:100%!important;width:0;
+ background:linear-gradient(90deg,#8641f6,#ca87ff)!important;
+ box-shadow:0 0 8px #a75fff88;
+ transition:width .1s linear;
+}
