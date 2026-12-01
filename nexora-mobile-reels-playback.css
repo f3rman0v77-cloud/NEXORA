@@ -64,3 +64,88 @@
  box-shadow:0 0 8px #a75fff88;
  transition:width .1s linear;
 }
+
+/* Exactly flush to the mobile bottom nav, independent from Reel scrolling. */
+#nxMobileReelsProgress{display:none}
+@media(max-width:800px){
+ #nxMobileReelsProgress{
+  display:none;position:fixed!important;
+  left:0!important;right:0!important;
+  bottom:calc(65px + env(safe-area-inset-bottom,0px))!important;
+  width:100%!important;height:4px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  background:rgba(255,255,255,.29)!important;
+  z-index:100!important;pointer-events:none!important;
+ }
+ body:has(#reels.page.active) #nxMobileReelsProgress{display:block!important}
+ #nxMobileReelsProgress span{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#8641f6,#c984ff)!important;
+  box-shadow:0 0 8px #ae6eff66!important;
+  transition:width .08s linear;
+ }
+ body:has(#reels.page.active) #reels #nxReelsFeed .nx-reel-progress{
+  display:none!important;
+ }
+}
+/* A transparent interaction layer avoids the browser's native video sheet,
+   blue tap flash, callout and selection on both mobile and desktop. */
+.nx-reel-hit-zone{
+ position:absolute;inset:0;z-index:1;
+ background:transparent!important;
+ cursor:pointer;
+ touch-action:pan-y;
+ -webkit-tap-highlight-color:transparent!important;
+ -webkit-touch-callout:none!important;
+ -webkit-user-select:none!important;
+ user-select:none!important;
+}
+#nxReelsFeed .nx-reel video,
+.nx-profile-video-feed .nx-reel video{
+ pointer-events:none!important;
+ -webkit-tap-highlight-color:transparent!important;
+ -webkit-touch-callout:none!important;
+ -webkit-user-select:none!important;
+ user-select:none!important;
+}
+.nx-post-video-frame{
+ position:relative;
+ display:block;
+ width:100%;
+ max-width:100%;
+ margin:0 auto;
+ overflow:hidden;
+ background:#080713;
+ border-radius:13px;
+}
+.nx-post-video-frame>video.post-media{
+ display:block;
+ width:100%;
+ max-width:100%;
+ max-height:min(66vh,520px);
+ height:auto;
+ object-fit:contain;
+ margin:0 auto!important;
+ pointer-events:none!important;
+ -webkit-touch-callout:none!important;
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+.nx-post-video-hit{
+ position:absolute;inset:0;z-index:2;
+ cursor:pointer;
+ background:transparent!important;
+ touch-action:pan-y;
+ -webkit-tap-highlight-color:transparent!important;
+ -webkit-touch-callout:none!important;
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ outline-offset:-4px;
+}
+.nx-post-video-hit:focus:not(:focus-visible){outline:none!important}
+.nx-post-video-hit:focus-visible{outline:2px solid #ad72ff}
+.nx-post-video-frame::selection,.nx-post-video-hit::selection{background:transparent!important}
+@media(max-width:520px){
+ .nx-post-video-frame>video.post-media{max-height:420px}
+}
