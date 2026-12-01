@@ -101,3 +101,35 @@
     overscroll-behavior-y: contain;
   }
 }
+
+/* Desktop single-screen DM route: the list and conversation must never
+   be visible side by side. These selectors deliberately override the
+   earlier #chatLayout child rules and legacy group-chat CSS. */
+@media (min-width: 721px) {
+  #messages #chatLayout,
+  #messages #chatLayout.in-chat {
+    display: block !important;
+    grid-template-columns: none !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+  #messages #chatLayout:not(.in-chat) > .chat-list {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  #messages #chatLayout:not(.in-chat) > .chat-window {
+    display: none !important;
+  }
+  #messages #chatLayout.in-chat > .chat-list {
+    display: none !important;
+  }
+  #messages #chatLayout.in-chat > .chat-window {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+}
