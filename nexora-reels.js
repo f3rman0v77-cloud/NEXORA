@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const replyReference=parent?'<div class="nx-reels-reply-reference"><span>↳ @'+esc(parentUser)+' cavab</span><span class="nx-reels-reply-quote">'+esc(String(parent.body||'').slice(0,130))+'</span></div>':'';
     const html='<article class="nx-reels-comment'+(parent?' nx-reels-reply':'')+'" data-comment-id="'+esc(id)+'" style="--nx-reply-depth:'+Math.min(depth,2)+'">'+
      '<div class="nx-reels-comment-meta"><strong>@'+esc(usernames.get(c.user_id)||'istifadəçi')+'</strong><small>'+new Date(c.created_at).toLocaleString('az-AZ')+'</small></div>'+
-     replyReference+'<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'">Cavab ver</button>'+
+     replyReference+'<p>'+esc(c.body)+'</p><div class="nx-reels-comment-actions"><button type="button" data-reply="'+esc(id)+'" data-user="'+esc(usernames.get(c.user_id)||'istifadəçi')+'" data-parent-body="'+esc(String(c.body||'').slice(0,120))+'">Cavab ver</button>'+
      (c.user_id===me?'<button type="button" data-comment-delete="'+esc(id)+'">Sil</button>':'')+'</div></article>';
     return html+(children.get(id)||[]).map(reply=>renderComment(reply,depth+1)).join('');
    };
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  $('nxReelsCommentsList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.reply){replyParent=b.dataset.reply;$('nxReelsReplyContext').hidden=false;$('nxReelsReplyContext').textContent='@'+b.dataset.user+' cavab · ləğv etmək üçün toxun';$('nxReelsCommentInput').focus();return;}
+  if(b.dataset.reply){replyParent=b.dataset.reply;$('nxReelsReplyContext').hidden=false;$('nxReelsReplyContext').textContent='↳ @'+b.dataset.user+' · '+(b.dataset.parentBody||'')+' · ləğv etmək üçün toxun';$('nxReelsCommentInput').focus();return;}
   if(b.dataset.commentDelete){b.disabled=true;try{fail(await sb().from('nexora_post_comments').delete().eq('id',b.dataset.commentDelete).eq('user_id',me));await loadComments();document.dispatchEvent(new CustomEvent('nexora:reel-stats-changed',{detail:{postId:commentPost}}));}catch(err){notice(err.message);}finally{b.disabled=false;}}
  });
  $('nxReelsReplyContext').onclick=()=>{replyParent=null;$('nxReelsReplyContext').hidden=true;};
