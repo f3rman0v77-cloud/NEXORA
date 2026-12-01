@@ -136,7 +136,7 @@ themeToggle?.addEventListener("click", () => {
         const element = document.createElement(isVideo ? "video" : "img");
         element.className = className;
         element.src = data;
-        if (element.tagName === "VIDEO") { element.controls = false; element.playsInline = true; element.addEventListener("click", () => element.paused ? element.play().catch(() => {}) : element.pause()); }
+        if (element.tagName === "VIDEO") { element.controls = false; element.playsInline = true; element.preload = "metadata"; }
         else element.alt = "Paylaşılan foto";
         return element;
     };
@@ -548,7 +548,40 @@ themeToggle?.addEventListener("click", () => {
             post.append(copy);
         }
         const media = mediaElement(postData.media);
-        if (media) { media.addEventListener("contextmenu", event => event.preventDefault()); media.draggable = false; post.append(media); }
+        if (media) {
+            media.addEventListener("contextmenu", event => event.preventDefault());
+            media.draggable = false;
+            if(media.tagName==="VIDEO"){
+                media.setAttribute("aria-label","Reels-də bu videoya bax");
+                media.style.cursor="pointer";
+                // Open this exact shared video on a normal tap; hold pauses a playing preview.
+                let holdTimer=null,holding=false,pausedByHold=false,x0=0,y0=0;
+                const stopHold=()=>{
+                    if(holdTimer!==null)clearTimeout(holdTimer);
+                    holdTimer=null;
+                    if(pausedByHold){pausedByHold=false;if(media.isConnected)media.play().catch(()=>{});}
+                };
+                media.addEventListener("pointerdown",event=>{
+                    if(event.button!==0)return;
+                    holding=false;pausedByHold=false;x0=event.clientX;y0=event.clientY;
+                    holdTimer=setTimeout(()=>{
+                        holding=true;
+                        if(!media.paused){media.pause();pausedByHold=true;}
+                    },240);
+                },{passive:true});
+                media.addEventListener("pointermove",event=>{
+                    if(Math.abs(event.clientX-x0)>12||Math.abs(event.clientY-y0)>12)stopHold();
+                },{passive:true});
+                media.addEventListener("pointerup",stopHold,{passive:true});
+                media.addEventListener("pointercancel",stopHold,{passive:true});
+                media.addEventListener("click",event=>{
+                    event.stopPropagation();
+                    if(holding){holding=false;return;}
+                    if(postData.id)window.nexoraOpenReel?.(String(postData.id));
+                });
+            }
+            post.append(media);
+        }
         const actions = document.createElement("div");
         actions.className = "post-actions";
         actions.innerHTML = '<button class="like-button" type="button" aria-label="Paylaşımı bəyən"><span class="heart-glyph"><svg class="nx-post-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><span class="like-count"></span></button><button class="comment-toggle" type="button"><svg class="nx-post-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-8.5 8.4 9 9 0 0 1-3.8-.8L3 21l1.7-5.1A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M8 11.5h8M8 15h5"/></svg><span>Şərhlər</span></button><button class="share-button" type="button"><svg class="nx-post-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 4-9 9"/><path d="m20 4-5.3 16-4.2-6.5L4 9.4 20 4Z"/></svg><span>Paylaş</span></button>';
