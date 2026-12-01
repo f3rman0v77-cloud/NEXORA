@@ -627,7 +627,41 @@ themeToggle?.addEventListener("click", () => {
                         event.preventDefault();cancelOpen();openReel();
                     }
                 });
-                frame.append(media,surface);
+                const soundButton=document.createElement("button");
+                soundButton.type="button";
+                soundButton.className="nx-post-sound-toggle";
+                soundButton.setAttribute("aria-label","Videonun səsini aç");
+                soundButton.setAttribute("aria-pressed","false");
+                const offIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
+                const onIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+                const updateSoundButton=()=>{
+                    const enabled=media.dataset.nxSoundEnabled==="true"&&!media.muted;
+                    soundButton.innerHTML=enabled?onIcon:offIcon;
+                    soundButton.setAttribute("aria-pressed",String(enabled));
+                    soundButton.setAttribute("aria-label",enabled?"Videonun səsini bağla":"Videonun səsini aç");
+                    soundButton.title=enabled?"Səsi bağla":"Səsi aç";
+                };
+                media.dataset.nxSoundEnabled="false";
+                media.muted=true;media.defaultMuted=true;
+                updateSoundButton();
+                soundButton.addEventListener("click",event=>{
+                    event.preventDefault();event.stopPropagation();
+                    cancelOpen();
+                    const enabled=media.dataset.nxSoundEnabled==="true";
+                    media.dataset.nxSoundEnabled=String(!enabled);
+                    media.muted=enabled;media.defaultMuted=enabled;
+                    if(!enabled)media.volume=1;
+                    updateSoundButton();
+                    if(!enabled){
+                        media.play().catch(error=>{
+                            console.warn("Post sound playback:",error);
+                            media.dataset.nxSoundEnabled="false";
+                            media.muted=true;updateSoundButton();
+                        });
+                    }
+                });
+                media.addEventListener("volumechange",updateSoundButton);
+                frame.append(media,surface,soundButton);
                 post.append(frame);
             }else post.append(media);
         }
