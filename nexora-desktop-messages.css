@@ -101,3 +101,52 @@
     overscroll-behavior-y: contain;
   }
 }
+
+/* Desktop fix: legacy group-chat stylesheet forced a single-panel layout
+   and hid private-message threads even after selecting a contact. */
+@media (min-width: 801px) {
+  #messages #chatLayout {
+    display:grid!important;
+    grid-template-columns:minmax(260px,34%) minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:0!important;
+  }
+  #messages #chatLayout > .chat-list,
+  #messages #chatLayout.in-chat > .chat-list {
+    display:flex!important;
+    flex-direction:column!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100%!important;
+    border-right:1px solid var(--line)!important;
+  }
+  #messages #chatLayout > .chat-window,
+  #messages #chatLayout.in-chat > .chat-window {
+    display:flex!important;
+    flex-direction:column!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #messages #chatLayout .chat-title {
+    flex:0 0 auto!important;
+  }
+  #messages #chatLayout #chatMessages {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+  #messages #chatLayout #chatBack {
+    display:none!important;
+  }
+  #messages #chatContacts .chat-person,
+  #messages #chatPickerList .chat-person {
+    position:relative;
+    pointer-events:auto!important;
+    cursor:pointer!important;
+  }
+}
