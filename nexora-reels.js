@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   feed.innerHTML=reels.map((p,i)=>{
    const u=p.profile,isOwn=p.user_id===me;
    return '<article class="nx-reel" data-post-id="'+esc(p.id)+'" role="article" aria-label="Video '+(i+1)+'">'+
-    '<video src="'+esc(p.media_url)+'" playsinline muted loop preload="'+(i===0?'metadata':'none')+'" controlslist="nodownload"></video>'+
+    '<video src="'+esc(p.media_url)+'" playsinline webkit-playsinline muted loop preload="'+(i===0?'metadata':'none')+'" controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback draggable="false"></video>'+
     '<div class="nx-reel-info"><div class="nx-reel-author">'+
     (u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="">':'<span class="nx-reel-avatar">'+esc((u.username||'N')[0].toUpperCase())+'</span>')+
     '<button type="button" data-profile="'+esc(u.username)+'">@'+esc(u.username)+'</button>'+
@@ -81,15 +81,39 @@ document.addEventListener('DOMContentLoaded',()=>{
     (isOwn?'<button type="button" data-delete="'+esc(p.id)+'" class="nx-reel-delete" aria-label="Paylaşımı sil">'+trash+'<span>Sil</span></button>':'')+
     '</div><div class="nx-reel-progress"><span></span></div></article>';
   }).join('');
-  observer=new IntersectionObserver(entries=>{
+  // A single current Reel controls the progress bar, including on mobile.
+  const updateCurrent=()=>{
    if(!visible()||sheet.open){stop();return;}
-   for(const entry of entries){
-    const v=entry.target.querySelector('video');if(!v)continue;
-    if(entry.isIntersecting&&entry.intersectionRatio>=.7){singleVideo(v);activeVideoId=entry.target.dataset.postId;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}
-    else v.pause();
-   }
-  },{root:feed,threshold:[0,.7,1]});
-  feed.querySelectorAll('.nx-reel').forEach(card=>observer.observe(card));
+   const fr=feed.getBoundingClientRect();
+   const cards=[...feed.querySelectorAll('.nx-reel')];
+   const selected=cards.map(card=>{
+    const cr=card.getBoundingClientRect();
+    const overlap=Math.max(0,Math.min(cr.bottom,fr.bottom)-Math.max(cr.top,fr.top));
+    return {card,ratio:overlap/Math.max(1,cr.height)};
+   }).sort((a,b)=>b.ratio-a.ratio)[0];
+   if(!selected||selected.ratio<.3)return;
+   cards.forEach(card=>{
+    const current=card===selected.card;
+    card.classList.toggle('nx-reel-current',current);
+    const video=card.querySelector('video');
+    if(!video)return;
+    if(current){
+     if(activeVideoId!==card.dataset.postId||video.paused){
+      activeVideoId=card.dataset.postId;
+      video.muted=false;
+      video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});});
+     }
+    }else video.pause();
+   });
+  };
+  observer=new IntersectionObserver(updateCurrent,{root:feed,threshold:[0,.25,.5,.75,1]});
+  feed.querySelectorAll('.nx-reel').forEach(card=>{
+   const v=card.querySelector('video');
+   if(v){v.addEventListener('contextmenu',event=>event.preventDefault());v.addEventListener('dragstart',event=>event.preventDefault());}
+   observer.observe(card);
+  });
+  feed.addEventListener('scroll',updateCurrent,{passive:true});
+  requestAnimationFrame(updateCurrent);
   if(requested){const target=[...feed.querySelectorAll('.nx-reel')].find(c=>c.dataset.postId===requested);if(target){feed.scrollTop=target.offsetTop;activeVideoId=requested;}else feed.scrollTop=0;}
   else feed.scrollTop=0;
  }
