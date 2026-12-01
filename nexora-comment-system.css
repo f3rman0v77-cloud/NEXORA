@@ -293,6 +293,7 @@
 .post-card .comments-list .comment-item>.nx-comment-avatar{
  overflow:hidden!important;
  padding:0!important;
+ border-radius:50%!important;
  aspect-ratio:1;
  flex-shrink:0;
  text-transform:uppercase;
