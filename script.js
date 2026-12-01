@@ -566,29 +566,29 @@ themeToggle?.addEventListener("click", () => {
                 surface.setAttribute("role","button");
                 surface.setAttribute("tabindex","0");
                 surface.setAttribute("aria-label","Videonu Reels-də aç");
-                let holdTimer=null,holding=false,pausedByHold=false,x0=0,y0=0;
+                let holdTimer=null,holding=false,pausedByHold=false,moved=false,x0=0,y0=0;
                 const stopHold=()=>{
                     if(holdTimer!==null)clearTimeout(holdTimer);
                     holdTimer=null;
-                    if(pausedByHold){pausedByHold=false;if(media.isConnected)media.play().catch(()=>{});}
+                    if(pausedByHold){pausedByHold=false;delete media.dataset.nxHeld;if(media.isConnected)media.play().catch(()=>{});}
                 };
                 surface.addEventListener("pointerdown",event=>{
                     if(event.button!==0)return;
-                    holding=false;pausedByHold=false;x0=event.clientX;y0=event.clientY;
+                    holding=false;pausedByHold=false;moved=false;x0=event.clientX;y0=event.clientY;
                     holdTimer=setTimeout(()=>{
-                        holding=true;
+                        holding=true;media.dataset.nxHeld="true";
                         if(!media.paused){media.pause();pausedByHold=true;}
                     },240);
                 },{passive:true});
                 surface.addEventListener("pointermove",event=>{
-                    if(Math.abs(event.clientX-x0)>12||Math.abs(event.clientY-y0)>12)stopHold();
+                    if(Math.abs(event.clientX-x0)>12||Math.abs(event.clientY-y0)>12){moved=true;stopHold();}
                 },{passive:true});
                 surface.addEventListener("pointerup",stopHold,{passive:true});
                 surface.addEventListener("pointercancel",stopHold,{passive:true});
                 surface.addEventListener("contextmenu",event=>event.preventDefault());
                 surface.addEventListener("dragstart",event=>event.preventDefault());
                 const openReel=()=>{
-                    if(holding){holding=false;return;}
+                    if(holding||moved){holding=false;moved=false;return;}
                     if(postData.id)window.nexoraOpenReel?.(String(postData.id));
                 };
                 surface.addEventListener("click",event=>{event.stopPropagation();openReel();});
