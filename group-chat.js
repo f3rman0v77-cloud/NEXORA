@@ -26,6 +26,21 @@ document.addEventListener("DOMContentLoaded", () => {
  .nx-group-read-list{display:grid;gap:9px;max-height:45vh;overflow:auto;margin:16px 0}
  .nx-group-reader{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
  .nx-group-reader small{opacity:.7}
+ .nx-group-read-dialog{box-sizing:border-box;width:min(calc(100% - 32px),420px);max-height:85dvh;padding:22px;border-radius:24px;border:1px solid color-mix(in srgb,#8b5cf6 30%,transparent);box-shadow:0 24px 80px #0005}
+ .nx-group-read-dialog::backdrop{background:#080617aa;backdrop-filter:blur(5px)}
+ .nx-reader-header{display:flex;align-items:center;gap:12px}
+ .nx-reader-header h3{margin:0 0 5px;font-size:19px}
+ .nx-reader-header p{margin:0;font-size:12px;opacity:.75;line-height:1.5}
+ .nx-reader-mark,.nx-reader-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font-weight:700;position:relative;overflow:hidden}
+ .nx-reader-avatar{width:40px;height:40px;border-radius:50%}
+ .nx-reader-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .nx-group-reader{align-items:center;justify-content:flex-start;padding:12px;border-radius:15px;gap:12px}
+ .nx-reader-details{display:grid;gap:4px;flex:1;min-width:0}
+ .nx-reader-details strong{overflow-wrap:anywhere;font-size:14px}
+ .nx-reader-details small{font-size:12px}
+ .nx-reader-tick{color:#a78bfa;font-weight:700;flex:none}
+ .nx-group-read-dialog .nx-reader-close{display:block;width:100%;padding:12px;border:0;border-radius:14px;background:linear-gradient(110deg,#6d28d9,#9333ea);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+ .nx-reader-close:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
  `;
  document.head.append(groupMessageStyle);
  const toggle=document.createElement("button");toggle.type="button";toggle.id="nxGroupsToggle";toggle.textContent="👥 Qruplar";toggle.className="outline-button";
@@ -150,10 +165,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const item=document.createElement("div");item.className="nx-group-reader";
       const name=document.createElement("strong");name.textContent=person?.name||person?.username||"İstifadəçi";
       const when=document.createElement("small");when.textContent=new Date(reader.last_read_at).toLocaleString("az-AZ",{dateStyle:"short",timeStyle:"short"});
-      item.append(name,when);list.append(item);
+      const avatar=document.createElement("span");avatar.className="nx-reader-avatar";avatar.textContent=name.textContent.slice(0,1).toUpperCase();
+      if(person?.avatar_url){const img=document.createElement("img");img.alt="";img.src=person.avatar_url;img.onerror=()=>img.remove();avatar.append(img);}
+      const details=document.createElement("div");details.className="nx-reader-details";details.append(name,when);
+      const tick=document.createElement("span");tick.className="nx-reader-tick";tick.textContent="✓✓";tick.setAttribute("aria-label","Oxundu");
+      item.append(avatar,details,tick);list.append(item);
      }
      const close=document.createElement("button");close.type="button";close.textContent="Bağla";close.onclick=()=>modal.close();
-     modal.append(heading,description,list,close);document.body.append(modal);
+     close.className="nx-reader-close";
+     const header=document.createElement("div");header.className="nx-reader-header";
+     const mark=document.createElement("span");mark.className="nx-reader-mark";mark.textContent="✓✓";mark.setAttribute("aria-hidden","true");
+     const titles=document.createElement("div");titles.append(heading,description);header.append(mark,titles);
+     modal.setAttribute("aria-label","Mesajı oxuyanlar");
+     modal.append(header,list,close);document.body.append(modal);
      modal.addEventListener("close",()=>modal.remove(),{once:true});modal.showModal();
     };
     const deleteMessage=async()=>{
@@ -195,7 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
  }
  async function openGroup(g){active=g;groupLayout?.classList.add("in-group");el("nxGroupTitle").textContent=g.name;el("nxGroupAvatar").replaceWith(Object.assign(logoAvatar(g),{id:"nxGroupAvatar"}));el("nxGroupInfo").hidden=false;el("nxGroupVoiceCall").hidden=false;el("nxGroupVideoCall").hidden=false;document.dispatchEvent(new CustomEvent("nexora:group-selected",{detail:{groupId:g.id,name:g.name}}));await loadGroups();await loadMessages();}
  async function loadPeople(){
-  const {data,error}=await sb().from("nexora_profiles").select("id,username,name").order("username").limit(1000);
+  const {data,error}=await sb().from("nexora_profiles").select("id,username,name,avatar_url").order("username").limit(1000);
   if(error)throw error;people=data||[];
  }
  function drawCandidates(){
