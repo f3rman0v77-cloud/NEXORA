@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#201a50">
-    <title>NEXORA — Sosial platforma</title>
+    <title>NEXORA — Azərbaycan sosial şəbəkəsi</title>
     <meta name="description" content="NEXORA — Azərbaycan dilində sosial platforma. Dostlarınla əlaqə saxla, paylaşım et, videolara bax, anketlərdə iştirak et və icmalara qoşul.">
     <link rel="canonical" href="https://nexorasocial.site/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NEXORA">
-    <meta property="og:title" content="NEXORA — Sosial platforma">
+    <meta property="og:title" content="NEXORA — Azərbaycan sosial şəbəkəsi">
     <meta property="og:description" content="NEXORA — Azərbaycan dilində sosial platforma. Dostlarınla əlaqə saxla, paylaşım et, videolara bax, anketlərdə iştirak et və icmalara qoşul.">
     <meta property="og:url" content="https://nexorasocial.site/">
     <meta property="og:image" content="https://nexorasocial.site/nexora.png">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="NEXORA — Sosial platforma">
+    <meta name="twitter:title" content="NEXORA — Azərbaycan sosial şəbəkəsi">
     <meta name="twitter:description" content="NEXORA — Azərbaycan dilində sosial platforma. Dostlarınla əlaqə saxla, paylaşım et, videolara bax, anketlərdə iştirak et və icmalara qoşul.">
     <meta name="twitter:image" content="https://nexorasocial.site/nexora.png">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NEXORA","url":"https://nexorasocial.site/","description":"NEXORA — Azərbaycan dilində sosial platforma. Dostlarınla əlaqə saxla, paylaşım et, videolara bax, anketlərdə iştirak et və icmalara qoşul.","inLanguage":"az"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NEXORA","alternateName":"NEXORA Social","url":"https://nexorasocial.site/","description":"NEXORA — Azərbaycan dilində sosial platforma. Dostlarınla əlaqə saxla, paylaşım et, videolara bax, anketlərdə iştirak et və icmalara qoşul.","inLanguage":"az"}</script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
     <style>
@@ -123,8 +123,8 @@
         <div class="top-actions"><div class="notification-wrap"><button class="icon-button" id="notificationButton" type="button" aria-label="Bildirişlər" aria-expanded="false" aria-controls="notificationPanel"><svg class="nx-notification-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notification-badge" id="notificationBadge" hidden>0</span></button><div class="notification-panel" id="notificationPanel" hidden><h2>Bildirişlər</h2><div id="notificationList"><p class="empty-state">Hələ bildiriş yoxdur.</p></div></div></div><button class="icon-button" id="themeToggle" type="button" aria-label="Tünd rejim"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="2"/></svg></button></div>
     </header>
 
-    <div class="layout">
-        <aside class="sidebar">
+    <div class="layout" data-nosnippet>
+        <aside class="sidebar" data-nosnippet>
             <div class="mini-profile"><div class="avatar" id="sidebarAvatar">NM</div><div><strong id="sidebarName">NEXORA istifadəçisi</strong><small id="sidebarHandle">@istifadeci</small></div></div>
             <nav class="main-nav" aria-label="Əsas menyu">
                 <a class="nav-link active" href="#feed" data-page="feed"><span class="nx-nav-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.1 12 3.3l8.5 6.8V20h-6v-6h-5v6h-6z"/><path d="M9.5 20h5"/></svg></span> Ana səhifə</a>
@@ -283,7 +283,7 @@
                 <div class="settings-view" data-view="blocked" data-title="Bloklananlar" hidden><div class="settings-card nx-blocked-panel"><div class="nx-blocked-heading"><span class="nx-blocked-icon">🛡️</span><div><h3>Bloklanan hesablar</h3><p class="settings-lead">Blokladığın hesabların paylaşımları, hekayələri və mesajları sənə göstərilmir. İstədiyin vaxt blokdan çıxara bilərsən.</p></div></div><div id="nxBlockedUsers" class="nx-blocked-list"><p class="empty-state">Yüklənir...</p></div></div></div><div class="settings-view" data-view="contact" data-title="Bizimlə əlaqə" hidden><div class="settings-card"><p class="settings-lead">Sualın, təklifin və ya problemin var? Bizə yaz, ən qısa zamanda cavab verək.</p><ul class="contact-list"><li><span>E-poçt</span><a id="contactEmailLink" href="mailto:nexorateam330@gmail.com">E-poct unvanı</a></li><li><span>İş saatları</span><strong>Hər gün, 09:00 – 21:00</strong></li></ul><form class="settings-form" id="contactForm"><label>Mövzu<input id="contactSubject" type="text" maxlength="80" required placeholder="Məsələn, hesab problemi"></label><label>Mesaj<textarea id="contactMessage" rows="5" maxlength="1000" required placeholder="Mesajını yaz..."></textarea></label><div class="profile-edit-actions"><button class="primary-button" type="submit">Göndər</button></div></form></div></div>
             </div></dialog>
         </main>
-        <aside class="rightbar nx-ref-rightbar" aria-label="Sürətli keçidlər">
+        <aside data-nosnippet class="rightbar nx-ref-rightbar" aria-label="Sürətli keçidlər">
           <section class="nx-ref-panel"><h3><span>🏆</span> Aktiv bölmələr</h3>
             <a href="#games" data-page="games">Canlı oyunlar <small>Hamısını göstər ›</small></a>
             <a href="#predictions" data-page="predictions">Anketlər <small>Səs ver ›</small></a>
