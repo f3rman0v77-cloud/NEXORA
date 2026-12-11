@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    observed.add(video);
    video.dataset.nxSoundEnabled='false';
    video.muted=true;video.defaultMuted=true;
-   video.playsInline=true;video.loop=true;video.autoplay=true;video.preload='metadata';
+   video.playsInline=true;video.loop=true;video.autoplay=false;video.preload='none';
    video.setAttribute('webkit-playsinline','');
    video.setAttribute('disablepictureinpicture','');
    video.setAttribute('disableremoteplayback','');
@@ -64,7 +64,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const video of [...observed])if(!video.isConnected){observed.delete(video);observer.unobserve(video);}
   queue();
  };
- const mutation=new MutationObserver(refresh);
+ let refreshFrame=0;
+ const mutation=new MutationObserver(()=>{if(!refreshFrame)refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;refresh();});});
  mutation.observe(root,{subtree:true,childList:true});
  addEventListener('scroll',queue,{passive:true,capture:true});
  addEventListener('resize',queue,{passive:true});
